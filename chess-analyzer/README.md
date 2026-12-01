@@ -19,6 +19,9 @@ Também dá para colar um PGN qualquer em **Ou cole um PGN**.
 
 ## Experiência
 
+- **Jogar contra o bot**: 7 adversários com personalidade (Capi 400 até Rei Rex 2800) ou Elo ajustável, cor, relógio (sem relógio, 1, 3+2, 5 e 10 min), placar de material, falas do bot, nota de cada lance seu na hora, dicas em dois passos (peça, depois lance), desfazer (sem relógio) e análise completa ao fim, com relógio e tempo por lance.
+- **Radar de lances**: na sua vez, o motor avalia todos os lances e avisa o melhor que está disponível ("Brilhante disponível!", "Ótimo disponível!", "Mate em 3 disponível!", "O bot errou!", "Excelente disponível") com a contagem de quantos lances dão cada nota; o narrador fala os avisos em voz alta.
+
 - **Simulador de partidas**: jogue contra um bot ou assista bot x bot, com Elo de 400 a 2800, e defina quantos lances de cada nota o bot precisa fazer (ex.: 6 brilhantes, 2 capivaradas). O bot avalia vários candidatos do Stockfish por lance, confere a nota real de cada um com a mesma regra da revisão e escolhe para cumprir as metas. No modo assistir, o adversário arma cenários de sacrifício e mantém a partida disputada enquanto faltam brilhantes. No fim, a partida abre direto na revisão, com um quadro de metas cumpridas.
 
 - **Tabuleiro fluido**: as peças são elementos fixos que deslizam entre posições (lances, saltos, giro do tabuleiro), sem recriar nada; partículas com física por tempo real e brilhos em sprites leves.

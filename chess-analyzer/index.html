@@ -572,6 +572,49 @@ input[type=range] { width: 100%; accent-color: var(--accent-2); height: 28px; }
 .goalrow.ok .gbar span { background: #81b64c; }
 .goalrow b { font: 800 .95rem var(--f-display); }
 .goalrow.ok b { color: #81b64c; }
+/* ---------- Play vs bot ---------- */
+.homeplay { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.botcard { display: grid; justify-items: center; text-align: center; gap: 3px; padding: 10px 8px; border-radius: 14px; background: var(--card-2); border: 2px solid transparent; transition: transform .12s, border-color .2s; }
+.botcard:active { transform: scale(.97); }
+.botcard.on { border-color: var(--accent); background: var(--card-3); }
+.botcard .botav { width: 52px; height: 52px; }
+.botcard b { font: 800 .9rem var(--f-display); }
+.botcard .num { font: 800 .8rem var(--f-display); color: #f7c631; }
+.botcard small { font-size: .72rem; color: var(--muted); line-height: 1.3; }
+.seg2.wrap { flex-wrap: wrap; }
+.seg2.wrap button { flex: 1 0 28%; }
+.avatar.botav { padding: 0; background: none; border: 0; }
+.avatar.botav svg { width: 36px; height: 36px; }
+.took { display: inline-flex; align-items: center; min-width: 0; overflow: hidden; }
+.took img { width: 16px; height: 16px; margin-right: -6px; }
+.took b { margin-left: 9px; font: 800 .78rem var(--f-display); color: var(--muted); }
+.boardcolrel { position: relative; }
+.chatb { position: absolute; z-index: 15; left: 52px; top: 2px; max-width: 70%; padding: 7px 12px; border-radius: 4px 14px 14px 14px; background: #f3f4f6; color: #1a1f27; font: 700 .86rem var(--f-display); box-shadow: 0 8px 22px rgba(0,0,0,.4); pointer-events: none; }
+.chatb.show { animation: chatIn .35s cubic-bezier(.2,1.6,.4,1) both, chatOut .35s ease 2.4s forwards; }
+@keyframes chatIn { from { opacity: 0; transform: translateY(6px) scale(.85); } }
+@keyframes chatOut { to { opacity: 0; transform: translateY(-4px); } }
+.radar { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--line); }
+.radar.in { animation: radarIn .45s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes radarIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
+.rhead { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+.rico .ico { width: 40px; height: 40px; }
+.rhead b { display: block; font: 800 1.05rem var(--f-display); }
+.rhead small { color: var(--muted); font-size: .82rem; }
+.rchips { display: flex; flex-wrap: wrap; gap: 5px; }
+.rchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border-radius: 99px; background: var(--card-2); font: 800 .8rem var(--f-display); }
+.rchip .ico { width: 18px; height: 18px; }
+.radar.r-brilliant { border-color: #26c2a3; background: linear-gradient(135deg, rgba(38,194,163,.22), var(--card) 60%); box-shadow: 0 0 24px rgba(38,194,163,.25); }
+.radar.r-brilliant b { color: #7ff5e0; }
+.radar.r-brilliant .rico { animation: rico 1.2s ease-in-out infinite; }
+@keyframes rico { 50% { transform: scale(1.12) rotate(-8deg); } }
+.radar.r-great { border-color: #5c8bb0; background: linear-gradient(135deg, rgba(92,139,176,.22), var(--card) 60%); }
+.radar.r-great b { color: #9cc7ec; }
+.radar.r-mate { border-color: #f7c631; background: linear-gradient(135deg, rgba(247,198,49,.2), var(--card) 60%); }
+.radar.r-mate b { color: #ffe27a; }
+.radar.r-punish { border-color: #ff7769; background: linear-gradient(135deg, rgba(255,119,105,.18), var(--card) 60%); }
+.radar.r-punish b { color: #ffb3a8; }
+.radar.r-excellent b { color: #b6ea7a; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 </style>
 </head>
@@ -602,7 +645,10 @@ input[type=range] { width: 100%; accent-color: var(--accent-2); height: 28px; }
       </div>
       <button class="cta" id="fetchBtn" type="submit">Buscar minhas partidas</button>
       <div class="status" id="status"></div>
-      <button class="ghost simopen" id="simOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9 16h6"/></svg>Simulador de partidas</button>
+      <div class="homeplay">
+      <button class="ghost simopen" id="playOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 4h2l-1 5H9L8 8h2z"/><path d="M7 20h10l-1-7H8z"/></svg>Jogar contra o bot</button>
+      <button class="ghost simopen" id="simOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9 16h6"/></svg>Simulador com metas</button>
+      </div>
       <button class="linkish" id="pgnToggle" type="button">Prefiro colar um PGN</button>
       <div id="pgnBox" hidden style="display:grid;gap:10px">
         <textarea id="pgnInput" placeholder="Cole aqui o PGN da partida"></textarea>
@@ -611,6 +657,25 @@ input[type=range] { width: 100%; accent-color: var(--accent-2); height: 28px; }
     </form>
   </div>
   <p class="credit">Partidas da API pública do chess.com. Análise feita no seu aparelho com o Stockfish. Peças Staunty (sadsnake1, CC BY-NC-SA 4.0) e cburnett (Colin M.L. Burnett, CC BY-SA 3.0).</p>
+</section>
+
+<!-- PLAY SETUP -->
+<section class="view" id="vPlay" hidden>
+  <div class="stack">
+    <div class="card"><h3>Escolha o adversário</h3><div class="bots" id="botGrid"></div>
+      <div class="simform" style="margin-top:12px"><h3><span>Ajuste fino do Elo</span><b id="pEloVal" class="num"></b></h3><input type="range" id="pElo" min="400" max="2800" step="50" aria-label="Elo do bot"></div>
+    </div>
+    <div class="card simform">
+      <h3>Sua cor</h3><div class="seg2" id="pColor"><button data-v="w">Brancas</button><button data-v="b">Pretas</button><button data-v="r">Aleatória</button></div>
+      <h3>Relógio</h3><div class="seg2 wrap" id="pTc"></div>
+      <div style="display:grid;gap:8px;margin-top:4px">
+        <button class="toggle" id="pRadar" type="button"><span>Radar de lances<br><small class="muted">Avisa "Brilhante disponível!", "Ótimo disponível!", mate e mais</small></span><span class="switch"></span></button>
+        <button class="toggle" id="pVoice" type="button"><span>Narrador<br><small class="muted">Fala os avisos do radar em voz alta</small></span><span class="switch"></span></button>
+        <button class="toggle" id="pHints" type="button"><span>Dicas<br><small class="muted">Primeiro mostra a peça, depois o lance</small></span><span class="switch"></span></button>
+      </div>
+    </div>
+    <button class="cta" id="pGo">Jogar</button>
+  </div>
 </section>
 
 <!-- SIMULATOR SETUP -->
@@ -642,7 +707,8 @@ input[type=range] { width: 100%; accent-color: var(--accent-2); height: 28px; }
 <!-- SIMULATOR GAME -->
 <section class="view" id="vSimPlay" hidden>
   <div class="review">
-    <div>
+    <div class="boardcolrel">
+      <div class="chatb" id="botChat" hidden></div>
       <div class="pstrip" id="sTop"></div>
       <div class="boardrow">
         <div class="evalbar" id="sEvalbar"><div class="w" id="sEvalW"></div></div>
@@ -651,8 +717,9 @@ input[type=range] { width: 100%; accent-color: var(--accent-2); height: 28px; }
       <div class="pstrip" id="sBot"></div>
     </div>
     <div class="side">
+      <div class="radar" id="radar" hidden></div>
       <div class="coach"><div class="mascot" id="simPlayMascot"></div><div class="bubble" id="simBubble"></div></div>
-      <div class="card"><h3>Metas do bot</h3><div class="goalprog" id="simProg"></div></div>
+      <div class="card" id="simProgCard"><h3>Metas do bot</h3><div class="goalprog" id="simProg"></div></div>
     </div>
   </div>
 </section>
@@ -845,7 +912,7 @@ const ico = (k) => `<span class="ico">${icon(k)}</span>`;
 
 /* ================= Mascot sprite ================= */
 const MOOD = { brilliant: "star", great: "happy", best: "happy", excellent: "happy", good: "neutral", book: "neutral", forced: "neutral", inaccuracy: "hmm", mistake: "worried", miss: "worried", blunder: "shock" };
-function mascot(mood = "happy") {
+function mascot(mood = "happy", tint) {
   const gid = "mg" + Math.random().toString(36).slice(2, 8);
   const eyes = {
     happy: `<path d="M21 31q4-5 8 0M35 31q4-5 8 0" stroke="#1d2a12" stroke-width="3" fill="none" stroke-linecap="round"/>`,
@@ -865,8 +932,8 @@ function mascot(mood = "happy") {
   }[mood];
   const sweat = mood === "shock" || mood === "worried" ? `<path d="M50 20q3 5 0 7q-3-2 0-7z" fill="#8fd0ff"/>` : "";
   const cheeks = mood === "happy" || mood === "star" ? `<circle cx="18" cy="37" r="3.4" fill="#ff8a7a" opacity=".55"/><circle cx="46" cy="37" r="3.4" fill="#ff8a7a" opacity=".55"/>` : "";
-  return `<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6ea7a"/><stop offset="1" stop-color="#6db33a"/></linearGradient></defs>
-    <path d="M14 14l6-9 6 6M50 14l-6-9-6 6" fill="#6db33a" stroke="#1d2a12" stroke-width="2.4" stroke-linejoin="round"/>
+  return `<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tint ? mixHex(tint, 255, .35) : "#b6ea7a"}"/><stop offset="1" stop-color="${tint || "#6db33a"}"/></linearGradient></defs>
+    <path d="M14 14l6-9 6 6M50 14l-6-9-6 6" fill="${tint || "#6db33a"}" stroke="#1d2a12" stroke-width="2.4" stroke-linejoin="round"/>
     <rect x="7" y="9" width="50" height="46" rx="18" fill="url(#${gid})" stroke="#1d2a12" stroke-width="2.6"/>
     <path d="M13 18q6-6 14-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>
     ${cheeks}${eyes}${mouth}${sweat}</svg>`;
@@ -1683,7 +1750,7 @@ const S = { headers: {}, plies: [], fens: [], evals: [], cls: [], idx: 0, user: 
 let rvBoard = null, anBoard = null;
 
 /* ================= Views ================= */
-const VIEWS = ["vHome", "vList", "vAnalyze", "vSummary", "vReview", "vTrainEnd", "vTrophies", "vSim", "vSimPlay"];
+const VIEWS = ["vHome", "vList", "vAnalyze", "vSummary", "vReview", "vTrainEnd", "vTrophies", "vSim", "vSimPlay", "vPlay"];
 function show(v) {
   stopAuto(); Stage.clear();
   VIEWS.forEach((x) => { $(x).hidden = x !== v; });
@@ -1694,7 +1761,8 @@ function show(v) {
 }
 $("backBtn").addEventListener("click", () => {
   Sound.ui();
-  if (S.view === "vSimPlay") { if (SIM.g) { SIM.g.tok = Math.random(); SIM.g.over = true; } show("vSim"); renderSimSetup(); return; }
+  if (S.view === "vSimPlay") { const G = SIM.g; if (G) { G.tok = Math.random(); G.over = true; clearInterval(G.timer); } try { speechSynthesis.cancel(); } catch (_) {} if (G && G.kind === "play") { show("vPlay"); renderPlaySetup(); } else { show("vSim"); renderSimSetup(); } return; }
+  if (S.view === "vPlay") { show("vHome"); return; }
   if (S.view === "vSim") { show("vHome"); return; }
   if (S.view === "vTrophies") { show(S.prevView || "vHome"); if (S.prevView === "vList") renderGameList(); return; }
   if (S.view === "vReview" || S.view === "vTrainEnd") { exitRetry(); S.mode = "review"; updateScore(); show("vSummary"); return; }
@@ -2770,6 +2838,11 @@ const ACH = [
   { id: "replay", name: "Melhor que antes", desc: "No Rejogar, supere sua precisão da partida", ico: "great" },
   { id: "lvl5", name: "Veterano", desc: "Chegue ao nível 5", ico: "star" },
   { id: "sim", name: "Diretor de cena", desc: "Cumpra todas as metas de uma partida simulada", ico: "star" },
+  { id: "win1", name: "Primeira vitória", desc: "Vença um bot", ico: "trophy" },
+  { id: "win1600", name: "Caçador de bispos", desc: "Vença um bot de 1600 ou mais", ico: "trophy" },
+  { id: "win2400", name: "Matador de mestres", desc: "Vença um bot de 2400 ou mais", ico: "trophy" },
+  { id: "nohint", name: "Por conta própria", desc: "Vença um bot sem usar dicas", ico: "target" },
+  { id: "radar", name: "Radar ligado", desc: "Jogue o brilhante que o radar avisou", ico: "brilliant" },
   { id: "quiz10", name: "Olho de árbitro", desc: "Acerte a nota exata de 10 lances no Quiz", ico: "target" },
 ];
 function medal(ico) {
@@ -2968,6 +3041,162 @@ function endReplay() {
 }
 function exitReplay() { if (!S.replay) return; S.replay = null; if (rvBoard) rvBoard.setInteractive(null); updateScore(); }
 
+/* ================= Play vs bot: personas, clocks, material, move radar, voice ================= */
+const BOTS = [
+  { elo: 400, name: "Capi", desc: "Capivara iniciante. Adora deixar peça de graça.", tint: "#b08b62" },
+  { elo: 800, name: "Peão Pedro", desc: "Conhece as regras e algumas armadilhas.", tint: "#9bb38f" },
+  { elo: 1200, name: "Cavaleira Cleo", desc: "Ataca com tudo, às vezes demais.", tint: "#7fc04a" },
+  { elo: 1600, name: "Bispo Bento", desc: "Paciente e posicional.", tint: "#5c8bb0" },
+  { elo: 2000, name: "Torre Tina", desc: "Raramente perde uma tática.", tint: "#e0b030" },
+  { elo: 2400, name: "Dama Dora", desc: "Nível mestre. Sem piedade.", tint: "#f0904a" },
+  { elo: 2800, name: "Rei Rex", desc: "O mais forte de todos. Boa sorte.", tint: "#e0463a" },
+];
+const TCS = [{ id: "none", label: "Sem relógio", tc: null }, { id: "1", label: "1 min", tc: [60, 0] }, { id: "3+2", label: "3 + 2", tc: [180, 2] }, { id: "5", label: "5 min", tc: [300, 0] }, { id: "10", label: "10 min", tc: [600, 0] }];
+const PLAY = { cfg: Object.assign({ elo: 1200, color: "w", tc: "none", radar: true, hints: true, voice: true }, (() => { try { return JSON.parse(store.get("ra_play")) || {}; } catch (_) { return {}; } })()) };
+const botFor = (elo) => BOTS.reduce((a, b) => Math.abs(b.elo - elo) < Math.abs(a.elo - elo) ? b : a);
+function mixHex(hex, to, t) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (to - v) * t)); return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join(""); }
+function savePlay() { store.set("ra_play", JSON.stringify(PLAY.cfg)); }
+function renderPlaySetup() {
+  const C = PLAY.cfg, near = botFor(C.elo);
+  $("botGrid").innerHTML = BOTS.map((b) => `<button class="botcard ${b === near && Math.abs(C.elo - b.elo) < 50 ? "on" : ""}" data-elo="${b.elo}"><span class="botav">${mascot(b.elo >= 2400 ? "star" : b.elo <= 400 ? "neutral" : "happy", b.tint)}</span><b>${esc(b.name)}</b><span class="num">${b.elo}</span><small>${esc(b.desc)}</small></button>`).join("");
+  $("botGrid").querySelectorAll(".botcard").forEach((b) => b.onclick = () => { C.elo = +b.dataset.elo; savePlay(); Sound.select(); renderPlaySetup(); });
+  $("pElo").value = C.elo; $("pEloVal").textContent = `${near.name} · ${C.elo}`;
+  document.querySelectorAll("#pColor button").forEach((b) => b.classList.toggle("on", b.dataset.v === C.color));
+  $("pTc").innerHTML = TCS.map((t) => `<button data-v="${t.id}" class="${C.tc === t.id ? "on" : ""}">${t.label}</button>`).join("");
+  $("pTc").querySelectorAll("button").forEach((b) => b.onclick = () => { C.tc = b.dataset.v; savePlay(); Sound.select(); renderPlaySetup(); });
+  [["pRadar", "radar"], ["pHints", "hints"], ["pVoice", "voice"]].forEach(([id, k]) => { $(id).querySelector(".switch").classList.toggle("on", !!C[k]); });
+}
+function wirePlay() {
+  $("playOpen").onclick = () => { Sound.ui(); show("vPlay"); renderPlaySetup(); };
+  $("pElo").oninput = () => { PLAY.cfg.elo = +$("pElo").value; savePlay(); renderPlaySetup(); };
+  document.querySelectorAll("#pColor button").forEach((b) => b.onclick = () => { PLAY.cfg.color = b.dataset.v; savePlay(); Sound.select(); renderPlaySetup(); });
+  [["pRadar", "radar"], ["pHints", "hints"], ["pVoice", "voice"]].forEach(([id, k]) => $(id).onclick = () => { PLAY.cfg[k] = !PLAY.cfg[k]; savePlay(); Sound.ui(); renderPlaySetup(); });
+  $("pGo").onclick = () => { Sound.ui(); startQuickPlay(); };
+}
+function startQuickPlay() {
+  const C = PLAY.cfg, t = TCS.find((x) => x.id === C.tc);
+  simStartWith({ kind: "play", mode: "play", elo: C.elo, opp: C.elo, color: C.color, targets: {}, radar: C.radar, hints: C.hints, voice: C.voice, tc: t ? t.tc : null, persona: botFor(C.elo) });
+}
+
+/* ---- Voice ---- */
+function speak(text) {
+  const G = SIM.g; if (!G || !G.voice || !CFG.sound || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = "pt-BR"; u.rate = 1.08; u.pitch = 1.05;
+    const v = speechSynthesis.getVoices().find((x) => /pt(-|_)BR/i.test(x.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (_) {}
+}
+
+/* ---- Bot chat ---- */
+const CHAT = {
+  start: ["Boa sorte!", "Vamos lá!", "Pronto para começar?", "Que vença o melhor!"],
+  you_blunder: ["Obrigado pelo presente!", "Essa eu aceito!", "Opa, de graça?"],
+  you_mistake: ["Hmm, deixou uma brecha…", "Interessante…"],
+  you_brilliant: ["Não acredito! Que lance!", "Uau. Eu não vi isso."],
+  you_great: ["Boa! Era o único lance.", "Defendeu bem."],
+  bot_brilliant: ["Toma essa!", "Sacrifício!"],
+  bot_blunder: ["Ops… escorreguei.", "Não era pra ser assim."],
+  bot_win: ["Xeque-mate! Boa partida.", "Foi por pouco. Revanche?"],
+  you_win: ["Você venceu! Bem jogado.", "Parabéns, essa foi sua."],
+  draw: ["Empate justo.", "Ninguém cedeu. Bom jogo."],
+  resign: ["Desistiu? Fica pra próxima!", "Boa partida mesmo assim."],
+  flag_you: ["Acabou o seu tempo!", "O relógio não perdoa."],
+  flag_bot: ["Meu tempo acabou… você venceu.", "Pensei demais!"],
+};
+function botSay(key) {
+  const G = SIM.g; if (!G || G.mode !== "play" || !CHAT[key]) return;
+  const el = $("botChat"); el.textContent = pick(CHAT[key]); el.hidden = false; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  clearTimeout(botSay.t); botSay.t = setTimeout(() => { el.hidden = true; }, 2800);
+}
+function simReact(k, byUser) {
+  if (byUser) { if (k === "blunder") botSay("you_blunder"); else if (k === "mistake") botSay("you_mistake"); else if (k === "brilliant") botSay("you_brilliant"); else if (k === "great") botSay("you_great"); }
+  else { if (k === "brilliant") botSay("bot_brilliant"); else if (k === "blunder") botSay("bot_blunder"); }
+}
+
+/* ---- Clocks ---- */
+function clockStart(G) {
+  if (!G.tc) return;
+  G.clock = { w: G.tc[0], b: G.tc[0] }; G.tickAt = performance.now(); G.low = {};
+  clearInterval(G.timer); G.timer = setInterval(() => clockTick(G), 200);
+}
+function clockTick(G) {
+  if (SIM.g !== G || G.over) { clearInterval(G.timer); return; }
+  const now = performance.now(), side = G.ch.turn(); G.clock[side] -= (now - G.tickAt) / 1000; G.tickAt = now;
+  if (G.clock[side] <= 0) { G.clock[side] = 0; G.flag = side; renderSimClocks(); simEnd(false); return; }
+  if (side === G.userColor && G.clock[side] < 10 && !G.low[side]) { G.low[side] = 1; Sound.tone(880, .12, { type: "square", g: .05 }); }
+  renderSimClocks();
+}
+function renderSimClocks() {
+  const G = SIM.g; if (!G) return;
+  ["w", "b"].forEach((c) => { const el = $("sclk_" + c); if (!el) return; const on = G.ch.turn() === c && !G.over;
+    el.textContent = G.tc ? fmtClock(Math.ceil(G.clock[c])) : on ? "na vez" : "·"; el.classList.toggle("on", on); el.classList.toggle("low", !!G.tc && G.clock[c] < 20); });
+}
+
+/* ---- Material ---- */
+function materialInfo(fen) {
+  const start = { q: 1, r: 2, b: 2, n: 2, p: 8 }, have = { w: {}, b: {} };
+  new Chess(fen).board().forEach((r) => r.forEach((p) => { if (p && p.type !== "k") have[p.color][p.type] = (have[p.color][p.type] || 0) + 1; }));
+  const lost = (c) => Object.keys(start).flatMap((t) => Array(Math.max(0, start[t] - (have[c][t] || 0))).fill(t));
+  const score = (c) => Object.entries(have[c]).reduce((a, [t, n]) => a + PV[t] * n, 0);
+  return { took: { w: lost("b"), b: lost("w") }, diff: score("w") - score("b") };
+}
+
+/* ---- Move radar: what grades are on the board right now ---- */
+async function runRadar(G, i) {
+  const fen = G.fens[i], n = new Chess(fen).moves().length, d = Math.max(8, simDepth() - 1);
+  const ev = await evalFull(fen, d, Math.min(n, 40));
+  if (SIM.g !== G || G.plies.length !== i) return ev;
+  G.evals[i] = ev; simEvalBar(ev);
+  if (!G.radarOn) return ev;
+  const cands = candidates(fen, ev);
+  let bril = null;
+  for (const c of cands.filter((x) => x.k === "brilliant").slice(0, 2)) {
+    const r = await realGradeAt(fen, ev, c.uci, G.cache, G.est[i - 1], d);
+    if (SIM.g !== G || G.plies.length !== i) return ev;
+    if (r.k === "brilliant") { bril = c; break; } c.k = r.k;
+  }
+  const counts = {}; cands.forEach((c) => { counts[c.k] = (counts[c.k] || 0) + 1; });
+  const top = ev.lines[0], mateN = top && top.raw.type === "mate" && top.raw.v > 0 ? top.raw.v : 0;
+  const great = cands.find((c) => c.k === "great"), ex = counts.excellent || 0, prevBot = G.est[i - 1];
+  let msg;
+  if (bril) msg = { k: "brilliant", t: "Brilhante disponível!", s: "Existe um sacrifício brilhante nesta posição.", target: bril };
+  else if (mateN) msg = { k: "best", t: `Mate em ${mateN} disponível!`, s: "Tem xeque-mate forçado. Ache a sequência.", target: cands[0], cls: "mate" };
+  else if (great) msg = { k: "great", t: "Ótimo disponível!", s: "Só um lance segura a posição. Pense com calma.", target: great };
+  else if (["mistake", "blunder"].includes(prevBot) && winPct(top.cp) >= 60) msg = { k: "best", t: "O bot errou!", s: "Tem um lance forte para punir.", target: cands[0], cls: "punish" };
+  else if (ex) msg = { k: "excellent", t: "Excelente disponível", s: `${ex + 1} lances bons nesta posição.`, target: cands[0] };
+  else msg = { k: "best", t: "Melhor lance disponível", s: "Só um lance é realmente bom. Cuidado.", target: cands[0] };
+  if (bril) counts.brilliant = 1;
+  msg.counts = counts; msg.n = n;
+  G.radar = { i, msg }; G.hintLv = 0;
+  showRadar(msg);
+  return ev;
+}
+function showRadar(msg) {
+  const el = $("radar"), order = ["brilliant", "great", "best", "excellent", "good", "inaccuracy", "mistake", "blunder"];
+  el.hidden = false; el.className = "radar r-" + (msg.cls || msg.k);
+  el.innerHTML = `<div class="rhead"><span class="rico">${ico(msg.k)}</span><div><b>${esc(msg.t)}</b><small>${esc(msg.s)}</small></div></div>
+    <div class="rchips">${order.filter((k) => msg.counts[k]).map((k) => `<span class="rchip" title="${CLS[k].name}">${ico(k)}<b class="num">${msg.counts[k]}</b></span>`).join("")}</div>`;
+  el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
+  if (msg.k === "brilliant" || msg.cls === "mate" || msg.k === "great") {
+    Sound.sparkle(msg.k === "brilliant" ? 10 : 5); SIM.board.toast(msg.t, msg.k === "brilliant" ? CLS.brilliant.color : msg.k === "great" ? CLS.great.color : "#d8a520");
+    const r = el.getBoundingClientRect(); if (CFG.fx) Stage.burst(r.left + 28, r.top + 28, { n: msg.k === "brilliant" ? 30 : 16, colors: [CLS[msg.k].color, "#ffffff"], kind: "star", speed: 6, g: .1, size: 4 });
+    speak(msg.t.replace("!", ""));
+  } else if (msg.cls === "punish") { Sound.bell(1175, .3, .07); speak("O bot errou"); }
+}
+async function giveSimHint(G, i) {
+  if (G.evalP[i]) await G.evalP[i];
+  if (SIM.g !== G || G.plies.length !== i) return;
+  const tgt = G.radar && G.radar.i === i ? G.radar.msg.target : null, uci = tgt ? tgt.uci : G.evals[i] && G.evals[i].best; if (!uci) return;
+  G.hintLv = (G.hintLv || 0) + 1; G.hints = (G.hints || 0) + 1;
+  const p = new Chess(G.fens[i]).get(uci.slice(0, 2));
+  SIM.board.topLayer.querySelectorAll("svg.arrows").forEach((a) => a.remove());
+  if (G.hintLv === 1) { SIM.board.pulse([uci.slice(0, 2)], "#9cc7ec"); const el = SIM.board.els[uci.slice(0, 2)]; if (el) el.firstChild.classList.add("hint"); simHintText(`Dica: mexa ${PN[p.type].a} ${pref(p.color, p.type, uci.slice(0, 2))}. Toque em Dica de novo para ver o lance.`); }
+  else { SIM.board.arrow(uci.slice(0, 2), uci.slice(2, 4), "#5c8bb0"); SIM.board.pulse([uci.slice(0, 2), uci.slice(2, 4)], "#9cc7ec"); simHintText(`O lance é ${moveRef(moveObj(G.fens[i], uci))}.`); }
+}
+function simHintText(html) { const el = $("simHintLine"); if (el) { el.innerHTML = html; el.hidden = false; el.querySelectorAll(".pref").forEach((p) => p.onclick = () => SIM.board.pulse([p.dataset.from, p.dataset.to], "#fff")); } }
+
 /* ================= Simulator: a game made to order ================= */
 // The bot weighs several engine candidates each turn, estimates the grade each one would get,
 // and steers its choices to hit the grades you asked for. Rare grades (brilliant, great) depend
@@ -3137,14 +3366,22 @@ function simSay(html, mood) {
   if (mood) setMascot($("simPlayMascot"), mood);
 }
 function simNames(G) {
-  const bot = `Bot ${G.elo}`, opp = G.mode === "play" ? "Você" : `Bot ${G.opp}`;
+  const bot = G.persona ? G.persona.name : `Bot ${G.elo}`, opp = G.mode === "play" ? "Você" : `Bot ${G.opp}`;
   return G.botColor === "w" ? { w: bot, b: opp } : { w: opp, b: bot };
 }
 function simStrips() {
-  const G = SIM.g, N = simNames(G);
-  const strip = (c) => `<span class="avatar"><img src="${PIECES[c + "k"]}" alt=""></span><span class="nm">${esc(N[c])}</span>${c === G.botColor ? '<span class="you" style="background:#5c8bb0;color:#fff">METAS</span>' : G.mode === "play" ? '<span class="you">VOCÊ</span>' : ""}<span class="grow"></span><span class="clock num ${G.ch.turn() === c && !G.over ? "on" : ""}">${c === G.ch.turn() && !G.over ? "na vez" : "·"}</span>`;
+  const G = SIM.g, N = simNames(G), mat = materialInfo(G.ch.fen());
+  const strip = (c) => {
+    const isBot = G.mode === "play" ? c === G.botColor : true, elo = c === G.botColor ? G.elo : G.mode === "watch" ? G.opp : null;
+    const av = G.mode === "play" && c === G.botColor && G.persona ? `<span class="avatar botav">${mascot("happy", G.persona.tint)}</span>` : `<span class="avatar"><img src="${PIECES[c + "k"]}" alt=""></span>`;
+    const tag = G.kind === "sim" && c === G.botColor ? '<span class="you" style="background:#5c8bb0;color:#fff">METAS</span>' : G.mode === "play" && c === G.userColor ? '<span class="you">VOCÊ</span>' : "";
+    const took = mat.took[c].map((t) => `<img src="${PIECES[(c === "w" ? "b" : "w") + t]}" alt="">`).join(""), adv = (c === "w" ? mat.diff : -mat.diff);
+    return `${av}<span class="nm">${esc(N[c])}${elo ? ` <span class="rt">(${elo})</span>` : ""}</span>${tag}<span class="took">${took}${adv > 0 ? `<b>+${adv}</b>` : ""}</span><span class="grow"></span><span class="clock num" id="sclk_${c}"></span>`;
+    void isBot;
+  };
   const flip = SIM.board.flipped, top = flip ? "w" : "b", bot = flip ? "b" : "w";
   $("sTop").innerHTML = strip(top); $("sBot").innerHTML = strip(bot);
+  renderSimClocks();
 }
 function simProgress() {
   const G = SIM.g, T = G.targets, ks = SIM_CLS.filter((k) => T[k] > 0);
@@ -3156,24 +3393,34 @@ function simEvalBar(ev) {
   $("sEvalbar").classList.toggle("flip", SIM.board.flipped);
   $("sEvalW").style.transform = `scaleY(${whiteWin(ev) / 100})`;
 }
-async function simStart() {
-  const C = SIM.cfg, mode = C.mode;
+function simStart() { const C = SIM.cfg; simStartWith({ kind: "sim", mode: C.mode, elo: C.elo, opp: C.opp, color: C.color, targets: C.targets, radar: C.mode === "play", hints: true, voice: false, tc: null, persona: null }); }
+async function simStartWith(C) {
+  const mode = C.mode;
+  if (SIM.g) { SIM.g.tok = Math.random(); SIM.g.over = true; clearInterval(SIM.g.timer); }
   const userColor = mode === "play" ? (C.color === "r" ? (Math.random() < .5 ? "w" : "b") : C.color) : null;
   const botColor = mode === "play" ? (userColor === "w" ? "b" : "w") : "w";
   const targets = Object.assign({}, C.targets);
   const left = {}; SIM_CLS.forEach((k) => left[k] = targets[k] || 0);
   const ch = new Chess();
-  SIM.g = { mode, elo: C.elo, opp: C.opp, userColor, botColor, targets, ch, plies: [], fens: [ch.fen()], evals: [], est: [], evalP: {}, cache: {}, plan: null, over: false, fast: false, paused: false, tok: Math.random(),
+  SIM.g = { kind: C.kind, mode, elo: C.elo, opp: C.opp, userColor, botColor, targets, ch, plies: [], fens: [ch.fen()], evals: [], est: [], evalP: {}, cache: {}, plan: null, over: false, fast: false, paused: false, tok: Math.random(),
+    radarOn: !!C.radar, hintsOn: C.hints !== false, voice: !!C.voice, tc: C.tc, persona: C.persona, clkLog: [], hints: 0, cfg: C,
     q: { target: targets, left, slots: planSlots(targets), moveNo: 0 } };
+  const G = SIM.g;
   show("vSimPlay");
   if (!SIM.board) SIM.board = new Board($("simBoard"));
   SIM.board.setFlip(mode === "play" ? userColor === "b" : false);
   SIM.board.render(ch.fen(), {});
+  $("simProgCard").hidden = !SIM_CLS.some((k) => targets[k] > 0);
+  $("radar").hidden = true; $("botChat").hidden = true;
+  if (G.tc) { G.clock = { w: G.tc[0], b: G.tc[0] }; }
   simStrips(); simProgress(); $("sEvalW").style.transform = "scaleY(.5)";
-  simSay(`<div class="head">Simulador</div><p class="say">Preparando o bot…</p>`, "neutral");
+  const title = C.kind === "play" ? (G.persona ? G.persona.name : "Bot") : "Simulador";
+  simSay(`<div class="head">${esc(title)}</div><p class="say"><span class="dots">Preparando o bot</span></p>`, "neutral");
   try { if (!engine) engine = new Engine(); await engine.ready; }
-  catch (_) { simSay(`<div class="head">Simulador</div><p class="say">Não consegui carregar o Stockfish. Confira sua internet e tente de novo.</p>`, "worried"); engine = null; return; }
-  Sound.intro();
+  catch (_) { simSay(`<div class="head">${esc(title)}</div><p class="say">Não consegui carregar o Stockfish. Confira sua internet e tente de novo.</p>`, "worried"); engine = null; return; }
+  if (SIM.g !== G) return;
+  Sound.intro(); botSay("start");
+  clockStart(G);
   simLoop();
 }
 function simGradePrev(i) {
@@ -3192,7 +3439,7 @@ async function simLoop() {
     const isBot = G.mode === "watch" || turn === G.botColor;
     if (!isBot) return simUserTurn();
     const thinking = G.mode === "play" || !G.fast;
-    if (thinking) simSay(`<div class="head">${G.mode === "play" ? "Bot" : "Bot " + (turn === G.botColor ? G.elo : G.opp)} · lance ${Math.floor(i / 2) + 1}</div><p class="say"><span class="dots">Pensando</span></p>`, null);
+    if (thinking) simSay(`<div class="head">${G.mode === "play" ? esc(G.persona ? G.persona.name : "Bot") : "Bot " + (turn === G.botColor ? G.elo : G.opp)} · lance ${Math.floor(i / 2) + 1}</div><p class="say"><span class="dots">Pensando</span></p>`, null);
     if (G.evalP[i]) await G.evalP[i];
     const nLegal = G.ch.moves().length, cached = G.evals[i] || G.cache[G.fens[i]];
     const ev = cached && cached.lines.length >= Math.min(SIM_MPV, nLegal) ? cached : await evalFull(G.fens[i], simDepth(), SIM_MPV);
@@ -3203,6 +3450,8 @@ async function simLoop() {
     if (G.mode === "play" && prevK && i > 0) {
       const m = G.plies[i - 1]; SIM.board.badge(m.to, prevK, 0);
       const ms = Celebrate.play(prevK, m.to, SIM.board, null, m);
+      simReact(prevK, true);
+      if (prevK === "brilliant" && G.userPlayed && G.userPlayed.radar && G.userPlayed.radar.k === "brilliant") Prog.unlock("radar");
       simSay(`<div class="head">${ico(prevK)}Seu lance<span class="tag" style="color:${CLS[prevK].color}">${CLS[prevK].name}</span></div><p class="say">${moveRef(m)} ${ico(prevK)}</p><p class="say small"><span class="dots">O bot está pensando</span></p>`, MOOD[prevK]);
       await sleep(Math.min(ms, 1400) + 300);
       if (SIM.g !== G || G.tok !== tok) return;
@@ -3224,6 +3473,14 @@ async function simLoop() {
         const r2 = await realGrade(G, i, ev, alt.uci); if (r2.k === pick.want) { pick = alt; rg = r2; break; }
       }
     }
+    // Goal already met for a bad grade: don't add an extra one if a clean alternative exists.
+    const BAD = ["inaccuracy", "mistake", "blunder"];
+    if (q && BAD.includes(rg.k) && pick.want !== rg.k && (q.target[rg.k] || 0) > 0 && q.left[rg.k] === 0) {
+      for (const alt of candidates(G.fens[i], ev).filter((c) => c.uci !== pick.uci).sort((a, b) => a.loss - b.loss).slice(0, 3)) {
+        const r2 = await realGrade(G, i, ev, alt.uci);
+        if (!(BAD.includes(r2.k) && (q.target[r2.k] || 0) > 0 && q.left[r2.k] === 0)) { pick = alt; rg = r2; break; }
+      }
+    }
     if (SIM.g !== G || G.tok !== tok) return;
     pick.k = rg.k;
     if (q && q.left[pick.k] > 0) q.left[pick.k]--;
@@ -3232,6 +3489,7 @@ async function simLoop() {
     const k = pick.k, m = G.plies[G.plies.length - 1];
     let wait = G.mode === "play" ? 250 : G.fast ? 0 : 750;
     if (!G.fast) { const ms = Celebrate.play(k, m.to, SIM.board, null, m); if (G.mode === "watch") wait = Math.max(wait, Math.min(ms, ["brilliant", "great", "blunder"].includes(k) ? ms : 1100)); }
+    if (G.mode === "play") simReact(k, false);
     if (G.mode === "watch") simWatchSay(m, k);
     if (wait) await sleep(wait); else await sleep(0);
   }
@@ -3239,10 +3497,12 @@ async function simLoop() {
 function simApply(uci, k) {
   const G = SIM.g, m = G.ch.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
   G.plies.push(m); G.fens.push(G.ch.fen()); G.est.push(k || null);
+  if (G.tc) { G.clock[m.color] += G.tc[1]; G.clkLog.push(Math.max(0, G.clock[m.color])); G.tickAt = performance.now(); }
   const o = Object.assign(G.fast ? {} : animFor(m, false), { hl: [m.from, m.to] });
   if (k) o.badge = { sq: m.to, k };
   SIM.board.render(G.ch.fen(), o);
   if (!G.fast) { moveSound(m); SIM.board.landFx(m); }
+  $("radar").hidden = true;
   simStrips(); simProgress();
 }
 function simWatchSay(m, k) {
@@ -3256,63 +3516,79 @@ function simWatchSay(m, k) {
 }
 function simUserTurn() {
   const G = SIM.g, i = G.plies.length, fen = G.fens[i];
-  if (!G.evals[i] && G.cache[fen]) G.evals[i] = G.cache[fen];
-  if (!G.evals[i] && !G.evalP[i]) G.evalP[i] = evalFull(fen, simDepth(), 2).then((ev) => { if (SIM.g === G && !G.evals[i]) { G.evals[i] = ev; simEvalBar(ev); } });
+  if (!G.evalP[i]) {
+    if (G.radarOn) G.evalP[i] = runRadar(G, i);
+    else if (!G.evals[i] && G.cache[fen]) G.evals[i] = G.cache[fen];
+    else if (!G.evals[i]) G.evalP[i] = evalFull(fen, simDepth(), 2).then((ev) => { if (SIM.g === G && !G.evals[i]) { G.evals[i] = ev; simEvalBar(ev); } });
+  }
   SIM.board.setInteractive(G.userColor, onSimUserMove);
-  simSay(`<div class="head">Sua vez · lance ${Math.floor(i / 2) + 1}</div><p class="say">Toque na peça e depois na casa, ou arraste.</p>
-    <div class="actions"><button class="pill" id="simHint">Dica</button>${i >= 2 ? '<button class="pill" id="simUndo">Desfazer</button>' : ""}<button class="pill" id="simResign">Encerrar e revisar</button></div>`, null);
-  $("simHint").onclick = async () => {
-    Sound.ui(); if (G.evalP[i]) await G.evalP[i];
-    const ev = G.evals[i]; if (!ev || !ev.best || SIM.g !== G || G.plies.length !== i) return;
-    SIM.board.topLayer.querySelectorAll("svg.arrows").forEach((a) => a.remove());
-    SIM.board.arrow(ev.best.slice(0, 2), ev.best.slice(2, 4), "#5c8bb0"); SIM.board.pulse([ev.best.slice(0, 2)], "#9cc7ec");
-  };
+  const canUndo = i >= 2 && !G.tc;
+  simSay(`<div class="head">Sua vez · lance ${Math.floor(i / 2) + 1}${G.hints ? `<span class="tag" style="color:var(--muted)">${G.hints} ${G.hints === 1 ? "dica" : "dicas"}</span>` : ""}</div><p class="say">Toque na peça e depois na casa, ou arraste.</p><p class="say small" id="simHintLine" hidden></p>
+    <div class="actions">${G.hintsOn ? '<button class="pill" id="simHint">Dica</button>' : ""}${canUndo ? '<button class="pill" id="simUndo">Desfazer</button>' : ""}<button class="pill" id="simResign">${G.kind === "play" ? "Desistir" : "Encerrar e revisar"}</button></div>`, null);
+  const h = $("simHint"); if (h) h.onclick = () => { Sound.ui(); giveSimHint(G, i); };
   const u = $("simUndo"); if (u) u.onclick = () => { Sound.ui(); simUndo(); };
-  $("simResign").onclick = () => { Sound.ui(); simEnd(true); };
+  $("simResign").onclick = () => { Sound.ui(); if (G.kind === "play") G.resigned = G.userColor; simEnd(true); };
 }
 function onSimUserMove(uci) {
   const G = SIM.g; SIM.board.setInteractive(null);
+  G.userPlayed = { i: G.plies.length, uci, radar: G.radar && G.radar.i === G.plies.length ? G.radar.msg : null };
   simApply(uci, null);
   simLoop();
 }
 function simUndo() {
-  const G = SIM.g; if (G.plies.length < 2 || G.ch.turn() !== G.userColor) return;
+  const G = SIM.g; if (G.plies.length < 2 || G.ch.turn() !== G.userColor || G.tc) return;
   G.tok = Math.random();
   for (let n = 0; n < 2; n++) {
     const j = G.plies.length - 1, m = G.plies.pop(); G.ch.undo(); G.fens.pop();
     const k = G.est.pop(); delete G.evals[j + 1]; delete G.evalP[j + 1];
     if (m.color === G.botColor) { G.q.moveNo = Math.max(0, G.q.moveNo - 1); if (k && G.targets[k] > 0) G.q.left[k] = Math.min(G.targets[k], G.q.left[k] + 1); }
   }
+  delete G.evalP[G.plies.length];
   G.evals.length = G.plies.length + 1; G.est.length = G.plies.length;
   SIM.board.render(G.ch.fen(), G.plies.length ? { hl: [G.plies[G.plies.length - 1].from, G.plies[G.plies.length - 1].to] } : {});
   Sound.move(); simStrips(); simProgress(); simUserTurn();
 }
 async function simEnd(early) {
   const G = SIM.g; if (!G || G.over) return;
-  G.over = true; G.tok = Math.random(); SIM.board.setInteractive(null);
+  G.over = true; G.tok = Math.random(); clearInterval(G.timer); SIM.board.setInteractive(null); $("radar").hidden = true;
   const n = G.plies.length;
-  simSay(`<div class="head">Fim de jogo</div><p class="say"><span class="dots">Preparando a revisão</span></p>`, "neutral");
+  simSay(`<div class="head">Fim de jogo</div><p class="say"><span class="dots">Preparando a análise</span></p>`, "neutral");
   for (let i = 0; i <= n; i++) if (!G.evals[i]) { if (G.evalP[i]) await G.evalP[i]; if (!G.evals[i]) G.evals[i] = await evalFull(G.fens[i], simDepth(), 2); }
+  if (n && !G.est[n - 1]) simGradePrev(n);
   const ch = G.ch, N = simNames(G);
   let result = "*", txt = early ? "Partida encerrada." : "Limite de lances atingido.";
-  if (ch.in_checkmate()) { result = ch.turn() === "w" ? "0-1" : "1-0"; txt = `Xeque-mate! ${esc(N[ch.turn() === "w" ? "b" : "w"])} vence.`; }
-  else if (ch.in_draw() || ch.in_stalemate() || ch.in_threefold_repetition()) { result = "1/2-1/2"; txt = "Empate."; }
+  if (G.flag) { result = G.flag === "w" ? "0-1" : "1-0"; txt = `Tempo esgotado! ${esc(N[G.flag === "w" ? "b" : "w"])} vence.`; }
+  else if (G.resigned) { result = G.resigned === "w" ? "0-1" : "1-0"; txt = "Você desistiu."; }
+  else if (ch.in_checkmate()) { result = ch.turn() === "w" ? "0-1" : "1-0"; txt = `Xeque-mate! ${esc(N[ch.turn() === "w" ? "b" : "w"])} vence.`; }
+  else if (ch.in_draw() || ch.in_stalemate() || ch.in_threefold_repetition()) { result = "1/2-1/2"; txt = ch.in_stalemate() ? "Empate por afogamento." : ch.in_threefold_repetition() ? "Empate por repetição." : "Empate."; }
   G.result = result;
+  const userWon = G.mode === "play" && ((result === "1-0" && G.userColor === "w") || (result === "0-1" && G.userColor === "b"));
+  const userLost = G.mode === "play" && result !== "*" && result !== "1/2-1/2" && !userWon;
   if (result !== "*") Sound.mate(); else Sound.intro();
-  if (result === "1-0" || result === "0-1") SIM.board.confetti();
+  if (userWon || (G.mode === "watch" && result !== "*" && result !== "1/2-1/2")) SIM.board.confetti();
+  if (G.mode === "play") botSay(G.resigned ? "resign" : G.flag ? (G.flag === G.userColor ? "flag_you" : "flag_bot") : userWon ? "you_win" : userLost ? "bot_win" : result === "1/2-1/2" ? "draw" : "start");
   simStrips();
-  simSay(`<div class="head">Fim de jogo<span class="tag">${result.replace("1/2-1/2", "½-½")}</span></div><p class="say">${txt} ${n} lances no total.</p>
-    <div class="actions"><button class="pill go" id="simReview">Revisar a partida</button><button class="pill" id="simAgain">Nova partida</button></div>`, result === "*" ? "neutral" : "star");
+  const again = G.kind === "play" ? '<button class="pill" id="simAgain">Revanche</button><button class="pill" id="simOther">Trocar de bot</button>' : '<button class="pill" id="simAgain">Nova partida</button>';
+  simSay(`<div class="head">Fim de jogo<span class="tag">${result.replace("1/2-1/2", "½-½")}</span></div><p class="say">${txt} ${Math.ceil(n / 2)} lances.${G.hints ? ` Você usou ${G.hints} ${G.hints === 1 ? "dica" : "dicas"}.` : ""}</p>
+    <div class="actions"><button class="pill go" id="simReview">Analisar a partida</button>${again}</div>`, userWon ? "star" : userLost ? "worried" : "neutral");
   $("simReview").onclick = () => { Sound.ui(); simReview(); };
-  $("simAgain").onclick = () => { Sound.ui(); show("vSim"); renderSimSetup(); };
+  $("simAgain").onclick = () => { Sound.ui(); if (G.kind === "play") simStartWith(G.cfg); else { show("vSim"); renderSimSetup(); } };
+  const o = $("simOther"); if (o) o.onclick = () => { Sound.ui(); show("vPlay"); renderPlaySetup(); };
+  if (userWon) {
+    Prog.unlock("win1"); if (G.elo >= 1600) Prog.unlock("win1600"); if (G.elo >= 2400) Prog.unlock("win2400"); if (!G.hints) Prog.unlock("nohint");
+    setTimeout(() => Prog.addXP(20 + Math.round(G.elo / 40)), 800);
+  }
 }
 function simReview() {
   const G = SIM.g, N = simNames(G);
-  const headers = { Event: "Simulador", White: N.w, Black: N.b, WhiteElo: G.botColor === "w" ? String(G.elo) : G.mode === "play" ? "?" : String(G.opp), BlackElo: G.botColor === "b" ? String(G.elo) : G.mode === "play" ? "?" : String(G.opp), Result: G.result || "*" };
+  const eloOf = (c) => c === G.botColor ? String(G.elo) : G.mode === "play" ? "?" : String(G.opp);
+  const headers = { Event: G.kind === "play" ? "Partida contra o bot" : "Simulador", White: N.w, Black: N.b, WhiteElo: eloOf("w"), BlackElo: eloOf("b"), Result: G.result || "*" };
+  if (G.tc) headers.TimeControl = `${G.tc[0]}+${G.tc[1]}`;
   const moves = G.plies.map((m, i) => (i % 2 ? "" : Math.floor(i / 2) + 1 + ". ") + m.san).join(" ");
-  const pgn = Object.entries(headers).map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + moves + " " + headers.Result + `\n{${G.tok}}`;
-  Object.assign(S, { headers, plies: G.plies.slice(), fens: G.fens.slice(), evals: G.evals.slice(0, G.fens.length).map(trimEv), cls: [], idx: 0, user: "", myColor: G.mode === "play" ? G.userColor : null, mode: "review", retry: null, replay: null, gameKey: pgnKey(pgn + Math.random()), awarded: false, lastW: null, clks: null, quizRes: null, explore: null, sim: { botColor: G.botColor, targets: G.targets, botName: N[G.botColor] } });
-  finishAnalysis(false);
+  const pgn = Object.entries(headers).map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + moves + " " + headers.Result;
+  const goals = G.kind === "sim" ? { botColor: G.botColor, targets: G.targets, botName: N[G.botColor] } : null;
+  Object.assign(S, { headers, plies: G.plies.slice(), fens: G.fens.slice(), evals: G.evals.slice(0, G.fens.length).map(trimEv), cls: [], idx: 0, user: "", myColor: G.mode === "play" ? G.userColor : null, mode: "review", retry: null, replay: null, gameKey: pgnKey(pgn + " " + G.tok), awarded: false, lastW: null, clks: G.tc && G.clkLog.length === G.plies.length ? G.clkLog.slice() : null, quizRes: null, explore: null, sim: goals || { botColor: G.botColor, targets: {}, botName: N[G.botColor] } });
+  finishAnalysis(true);
 }
 function renderGoalsCard() {
   const card = $("goalsCard"); if (!S.sim) { card.hidden = true; return; }
@@ -3389,7 +3665,7 @@ $("pgnBtn").onclick = () => { Sound.ensure(); const p = $("pgnInput").value.trim
 const savedUser = store.get("ra_user"); if (savedUser) $("username").value = savedUser;
 paintLevel();
 $("quizBtn").onclick = toggleQuiz; paintQuizBtn();
-wireSim();
+wireSim(); wirePlay();
 show("vHome");
 </script>
 </body>
