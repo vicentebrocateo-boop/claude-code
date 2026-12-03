@@ -19,6 +19,9 @@ Também dá para colar um PGN qualquer em **Ou cole um PGN**.
 
 ## Experiência
 
+- **Controlar os dois lados**: tabuleiro livre em que você mexe brancas e pretas; cada lance ganha nota na hora, o radar avisa brilhante, ótimo ou mate disponível para o lado da vez, e no fim a partida abre na análise.
+- **Animação de nota discreta (padrão)**: um símbolo pequeno no canto da casa, com uma etiqueta curta que desliza para fora e some, brilho suave na casa e poucas faíscas. As animações grandes continuam em Ajustes → Estilo das animações → Épicas.
+
 - **Jogar contra o bot**: 7 adversários com personalidade (Capi 400 até Rei Rex 2800) ou Elo ajustável, cor, relógio (sem relógio, 1, 3+2, 5 e 10 min), placar de material, falas do bot, nota de cada lance seu na hora, dicas em dois passos (peça, depois lance), desfazer (sem relógio) e análise completa ao fim, com relógio e tempo por lance.
 - **Radar de lances**: na sua vez, o motor avalia todos os lances e avisa o melhor que está disponível ("Brilhante disponível!", "Ótimo disponível!", "Mate em 3 disponível!", "O bot errou!", "Excelente disponível") com a contagem de quantos lances dão cada nota; o narrador fala os avisos em voz alta.
 
