@@ -19,6 +19,12 @@ Também dá para colar um PGN qualquer em **Ou cole um PGN**.
 
 ## Experiência
 
+- **Animação clássica (padrão)**: as casas do lance ficam pintadas na cor da nota, o símbolo cai no canto com quique e reflexo, anel nos lances fortes e brilho curto na peça. Opções em Ajustes: Clássicas, Discretas, Épicas.
+- **Nomes**: "!" é Excelente e o joinha é Ótimo.
+- **Radar consistente**: a avaliação usada para avisar (brilhante, excelente) é a mesma usada para dar a nota, então o aviso e a nota batem.
+- **Ameaças**: seta vermelha mostrando o que o adversário quer fazer no próximo lance.
+- **Precisão ao vivo** de cada lado, **histórico de lances com notas** (toque para rever e voltar ao jogo) e **placar de achados** do radar.
+
 - **Controlar os dois lados**: tabuleiro livre em que você mexe brancas e pretas; cada lance ganha nota na hora, o radar avisa brilhante, ótimo ou mate disponível para o lado da vez, e no fim a partida abre na análise.
 - **Animação de nota discreta (padrão)**: um símbolo pequeno no canto da casa, com uma etiqueta curta que desliza para fora e some, brilho suave na casa e poucas faíscas. As animações grandes continuam em Ajustes → Estilo das animações → Épicas.
 

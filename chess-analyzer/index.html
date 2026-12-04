@@ -622,6 +622,20 @@ input[type=range] { width: 100%; accent-color: var(--accent-2); height: 28px; }
 @keyframes sqglow { 25% { opacity: .85; } 100% { opacity: 0; } }
 .badge.bad { animation: pop .6s ease-out both, nudge .5s ease-in-out .55s; }
 @keyframes nudge { 25% { transform: rotate(-12deg); } 75% { transform: rotate(10deg); } }
+/* ---------- Classic grade animation ---------- */
+.hlsq { transition: background-color .35s ease; }
+.badge.drop { animation: drop .6s cubic-bezier(.25,1.1,.4,1) both; }
+.badge.drop.bad { animation: drop .6s cubic-bezier(.25,1.1,.4,1) both, nudge .45s ease-in-out .6s; }
+@keyframes drop { 0% { transform: translateY(-75%) scale(.45); opacity: 0; } 55% { transform: translateY(6%) scale(1.12); opacity: 1; } 75% { transform: translateY(-2%) scale(.97); } 100% { transform: none; } }
+.badge .shine { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.badge .shine::after { content: ""; position: absolute; top: -30%; bottom: -30%; width: 38%; left: -70%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); transform: skewX(-20deg); animation: shine .75s ease-out both; animation-delay: inherit; }
+.badge.drop .shine::after { animation-delay: .75s; }
+@keyframes shine { to { left: 140%; } }
+.bring { position: absolute; z-index: 6; width: 5.5%; height: 5.5%; border-radius: 50%; border: .5cqw solid var(--c); pointer-events: none; animation: bring .85s ease-out both; }
+@keyframes bring { from { transform: scale(.7); opacity: .95; } to { transform: scale(2.8); opacity: 0; } }
+.rfound { margin-left: auto; align-self: start; padding: 3px 9px; border-radius: 99px; background: var(--card-2); font: 800 .74rem var(--f-display); color: #f7c631; white-space: nowrap; }
+.rhead { grid-template-columns: auto 1fr auto; }
+.ico.pend { width: 15px; height: 15px; border-radius: 50%; background: var(--card-3); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 </style>
 </head>
@@ -678,8 +692,9 @@ input[type=range] { width: 100%; accent-color: var(--accent-2); height: 28px; }
       <div id="pColorRow" style="display:grid;gap:10px"><h3>Sua cor</h3><div class="seg2" id="pColor"><button data-v="w">Brancas</button><button data-v="b">Pretas</button><button data-v="r">Aleatória</button></div></div>
       <h3>Relógio</h3><div class="seg2 wrap" id="pTc"></div>
       <div style="display:grid;gap:8px;margin-top:4px">
-        <button class="toggle" id="pRadar" type="button"><span>Radar de lances<br><small class="muted">Avisa "Brilhante disponível!", "Ótimo disponível!", mate e mais</small></span><span class="switch"></span></button>
+        <button class="toggle" id="pRadar" type="button"><span>Radar de lances<br><small class="muted">Avisa "Brilhante disponível!", "Excelente disponível!", mate e mais</small></span><span class="switch"></span></button>
         <button class="toggle" id="pVoice" type="button"><span>Narrador<br><small class="muted">Fala os avisos do radar em voz alta</small></span><span class="switch"></span></button>
+        <button class="toggle" id="pThreats" type="button"><span>Mostrar ameaças<br><small class="muted">Seta vermelha com o que o adversário quer fazer</small></span><span class="switch"></span></button>
         <button class="toggle" id="pHints" type="button"><span>Dicas<br><small class="muted">Primeiro mostra a peça, depois o lance</small></span><span class="switch"></span></button>
       </div>
     </div>
@@ -707,7 +722,7 @@ input[type=range] { width: 100%; accent-color: var(--accent-2); height: 28px; }
       <h3>Metas de notas do bot</h3>
       <div class="presets" id="simPresets"><button data-p="genio">Show de brilhantes</button><button data-p="capivara">Festival de capivaradas</button><button data-p="limpa">Partida limpa</button><button data-p="montanha">Montanha-russa</button><button data-p="none">Sem metas</button></div>
       <div class="goals" id="simGoals"></div>
-      <p class="muted small" style="margin:10px 0 0">Melhor, excelente, bom, imprecisão, erro e capivarada o bot faz quando você pedir. Brilhantes e ótimos precisam de uma posição que permita um sacrifício: no modo <b>assistir</b>, o adversário arma esses cenários e a partida fica disputada até as metas saírem (na maioria das partidas dá certo, mas não em todas). No modo <b>jogar</b>, as chances dependem dos seus lances.</p>
+      <p class="muted small" style="margin:10px 0 0">Melhor, ótimo, bom, imprecisão, erro e capivarada o bot faz quando você pedir. Brilhantes e excelentes precisam de uma posição que permita um sacrifício: no modo <b>assistir</b>, o adversário arma esses cenários e a partida fica disputada até as metas saírem (na maioria das partidas dá certo, mas não em todas). No modo <b>jogar</b>, as chances dependem dos seus lances.</p>
     </div>
     <button class="cta" id="simGo">Começar partida</button>
   </div>
@@ -728,6 +743,7 @@ input[type=range] { width: 100%; accent-color: var(--accent-2); height: 28px; }
     <div class="side">
       <div class="radar" id="radar" hidden></div>
       <div class="coach"><div class="mascot" id="simPlayMascot"></div><div class="bubble" id="simBubble"></div></div>
+      <div><div class="sectitle"><span>Lances</span><span class="muted" style="text-transform:none;letter-spacing:0;font-weight:600">toque para rever</span></div><div class="strip" id="simStrip"></div></div>
       <div class="card" id="simProgCard"><h3>Metas do bot</h3><div class="goalprog" id="simProg"></div></div>
     </div>
   </div>
@@ -758,7 +774,7 @@ input[type=range] { width: 100%; accent-color: var(--accent-2); height: 28px; }
     <div class="card" style="display:grid;gap:10px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="tLevel">Nível 1</h2><span class="muted num" id="tXp"></span></div>
       <div class="xpbar"><span id="tXpBar"></span></div>
-      <p class="muted" style="margin:0;font-size:.85rem">Ganhe XP analisando partidas, fazendo lances ótimos e brilhantes, resolvendo desafios e rejogando suas partidas.</p>
+      <p class="muted" style="margin:0;font-size:.85rem">Ganhe XP analisando partidas, fazendo lances excelentes e brilhantes, resolvendo desafios e rejogando suas partidas.</p>
     </div>
     <div class="statgrid" id="tStats"></div>
     <div class="card"><h3 id="tAchTitle">Conquistas</h3><div class="achgrid" id="tAch"></div></div>
@@ -878,7 +894,7 @@ const CFG = {
   fx: store.get("ra_fx") !== "0" && !matchMedia("(prefers-reduced-motion: reduce)").matches,
   coords: store.get("ra_coords") !== "0",
   speed: +store.get("ra_speed") || 1300,
-  anim: store.get("ra_anim") || "calm",
+  anim: store.get("ra_anim") || "classic",
 };
 let PIECES = PIECESETS[CFG.set] || PIECESETS.staunty;
 function applyTheme() {
@@ -891,9 +907,9 @@ applyTheme();
 /* ================= Classification ================= */
 const CLS = {
   brilliant:  { name: "Brilhante",      color: "#26c2a3", glyph: "!!" },
-  great:      { name: "Ótimo",          color: "#5c8bb0", glyph: "!" },
+  great:      { name: "Excelente",          color: "#5c8bb0", glyph: "!" },
   best:       { name: "Melhor",         color: "#81b64c", glyph: "star" },
-  excellent:  { name: "Excelente",      color: "#81b64c", glyph: "thumb" },
+  excellent:  { name: "Ótimo",          color: "#81b64c", glyph: "thumb" },
   good:       { name: "Bom",            color: "#95af8a", glyph: "check" },
   book:       { name: "Teoria",         color: "#a88865", glyph: "book" },
   forced:     { name: "Forçado",        color: "#97a0ab", glyph: "arrow" },
@@ -974,9 +990,9 @@ function moveRef(m) {
 const subjectRef = (m) => (isCastle(m) ? "O " : PN[m.piece].d + " ") + moveRef(m);
 const PHRASE = {
   brilliant: ["é brilhante!", "é genial!"],
-  great: ["é um ótimo lance!", "é muito forte!"],
+  great: ["é excelente!", "é um lance excelente!"],
   best: ["é o melhor lance.", "é exatamente o lance certo."],
-  excellent: ["é excelente.", "é muito bom."],
+  excellent: ["é ótimo.", "é um ótimo lance."],
   good: ["é bom.", "é um lance ok."],
   book: ["é teoria de abertura."],
   forced: ["era obrigatório."],
@@ -1211,7 +1227,7 @@ class Board {
     });
     this.els = next;
     (o.arrows || []).forEach((a) => this.arrow(a.from, a.to, a.color));
-    if (o.badge) this.badge(o.badge.sq, o.badge.k, o.animate ? 260 : 0);
+    if (o.badge) { this.badge(o.badge.sq, o.badge.k, o.animate ? 260 : 0); this.tint(CLS[o.badge.k].color); }
     if (o.animate && CFG.fx && ch.in_check()) {
       const ks = kingSq(ch, ch.turn()), el = this.els[ks];
       if (el) setTimeout(() => { el.firstChild.classList.remove("jitter"); void el.offsetWidth; el.firstChild.classList.add("jitter"); const rg = document.createElement("div"); rg.className = "ring"; rg.style.color = "#ff3b2f"; this.place(rg, ks); this.topLayer.appendChild(rg); setTimeout(() => rg.remove(), 750); }, 300);
@@ -1234,12 +1250,14 @@ class Board {
   badge(sq, k, delay) {
     const [c, r] = this.pos(sq), b = document.createElement("div"); b.className = "badge";
     const rays = (k === "brilliant" || k === "great") && CFG.fx ? `<svg class="rays" viewBox="0 0 100 100">${Array.from({ length: 12 }, (_, i) => { const a1 = i * Math.PI / 6 - .1, a2 = i * Math.PI / 6 + .1; return `<path d="M50 50L${50 + 50 * Math.cos(a1)} ${50 + 50 * Math.sin(a1)}L${50 + 50 * Math.cos(a2)} ${50 + 50 * Math.sin(a2)}Z" fill="${CLS[k].color}" opacity=".4"/>`; }).join("")}</svg>` : "";
-    b.innerHTML = rays + icon(k);
+    b.innerHTML = (CFG.anim === "classic" ? "" : rays) + icon(k) + (CFG.anim === "classic" && !["mistake", "blunder", "miss", "inaccuracy"].includes(k) ? '<span class="shine"></span>' : "");
+    if (CFG.anim === "classic") b.classList.add("drop");
     b.style.left = `calc(${(c + 1) * 12.5}% - ${c === 7 ? 5.7 : 3.8}%)`; b.style.top = r === 0 ? "0.3%" : `calc(${r * 12.5}% - 1.7%)`;
     if (["mistake", "blunder", "miss"].includes(k)) b.classList.add("bad");
     b.style.animationDelay = delay + "ms";
     this.topLayer.appendChild(b);
   }
+  tint(color) { if (CFG.anim !== "classic") return; this.hlLayer.querySelectorAll(".hlsq").forEach((d) => { d.style.background = hexA(color, .5); }); }
   pulse(squares, color) { squares.forEach((s) => { const d = document.createElement("div"); d.className = "pulse"; d.style.setProperty("--pc", color || "#fff"); this.place(d, s); this.topLayer.appendChild(d); setTimeout(() => d.remove(), 2300); }); }
   toast(text, color) { if (!CFG.fx) return; this.wrap.querySelectorAll(".toast").forEach((t) => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = text; t.style.background = color; this.wrap.appendChild(t); setTimeout(() => t.remove(), 1450); }
   flash(color) { if (!CFG.fx) return; const f = document.createElement("div"); f.className = "flash"; f.style.background = `radial-gradient(circle, ${color} 0%, transparent 75%)`; this.wrap.appendChild(f); setTimeout(() => f.remove(), 650); }
@@ -1471,6 +1489,7 @@ const Celebrate = {
   play(k, sq, board, label, move, sub) {
     if (!CFG.fx) { Sound.cls(k); return 0; }
     Stage.clear();
+    if (CFG.anim === "classic" || !CFG.anim) return this.classic(k, sq, board, label);
     if (CFG.anim !== "epic") return this.calm(k, sq, board, label);
     const r = board.wrap.getBoundingClientRect(), [fx, fy] = board.center(sq);
     const W = r.width, x = r.left + fx * W, y = r.top + fy * W, cx = r.left + W / 2, cy = r.top + W / 2;
@@ -1500,6 +1519,26 @@ const Celebrate = {
     const d = Stage.add("st-streak", { left: x, top: y }, `${FLAME}${word}${n} lances bons seguidos`);
     Stage.burst(x, y, { n: 18, colors: ["#ffb347", "#ff6a2b", "#fff1a8"], kind: "dot", speed: 5, g: -.06, size: 3 });
     setTimeout(() => d.classList.add("st-out"), 1500); setTimeout(() => d.remove(), 1950);
+  },
+  // Classic: move squares tinted in the grade color, the badge drops in with a bounce and a light sweep,
+  // a crisp ring for the big ones and a short glow on the piece. Everything stays on its square.
+  classic(k, sq, board) {
+    Sound.cls(k);
+    const color = CLS[k].color, big = k === "brilliant" || k === "great", bad = ["mistake", "blunder", "miss"].includes(k);
+    board.tint(color);
+    const b = [...board.topLayer.querySelectorAll(".badge")].pop();
+    if (b && (big || bad)) {
+      const ring = document.createElement("div"); ring.className = "bring";
+      ring.style.cssText = `left:${b.style.left};top:${b.style.top};--c:${color};animation-delay:${(parseFloat(b.style.animationDelay) || 0) + 320}ms`;
+      board.topLayer.appendChild(ring); setTimeout(() => ring.remove(), 1600);
+    }
+    const el = board.els[sq];
+    if (el && big && el.firstChild.animate) el.firstChild.animate([{ filter: "drop-shadow(0 0 0 transparent)" }, { filter: `drop-shadow(0 0 ${board.wrap.clientWidth / 50}px ${color})`, offset: .35 }, { filter: "drop-shadow(0 0 0 transparent)" }], { duration: 1300, delay: 350, easing: "ease-out" });
+    if (k === "brilliant") {
+      const r = board.wrap.getBoundingClientRect(), [fx, fy] = board.center(sq), sq8 = r.width / 8;
+      Stage.later(520, () => Stage.burst(r.left + fx * r.width, r.top + fy * r.width, { n: 10, colors: [color, "#ffffff"], kind: "glow", speed: 1.5, g: -.012, size: sq8 * .05, decay: .018, drag: .93 }));
+    }
+    return 800;
   },
   // Small and smooth: the badge pops on the piece, a short label slides out beside it, the square glows, a few sparks.
   calm(k, sq, board, label) {
@@ -1622,7 +1661,7 @@ const Celebrate = {
       Stage.add("st-rays", { left: ex - sq * 1.7, top: ey - sq * 1.7, width: sq * 3.4, height: sq * 3.4, "--c": "rgba(156,199,236,.55)" });
       Stage.add("st-rays rev", { left: ex - sq * 1.2, top: ey - sq * 1.2, width: sq * 2.4, height: sq * 2.4, "--c": "rgba(255,255,255,.35)" });
       Stage.add("st-stamp st-spin", { left: ex - E / 2, top: ey - E / 2, width: E, height: E }, icon("great"));
-      this.label("ÓTIMO!", ex, ey, dir, E, ts, "slam", "#5c8bb0", "#1d3a52", 60, 120);
+      this.label("EXCELENTE!", ex, ey, dir, E, ts, "slam", "#5c8bb0", "#1d3a52", 60, 120);
       this.subtitle(board, sub, ex, ey, dir, E, ts, "#9cc7ec", 450);
     });
     // Afterglow: sparks circling the emblem and a second crackle.
@@ -1645,7 +1684,7 @@ const Celebrate = {
     Stage.add("st-halo", { left: ex - sq * 1.2, top: ey - sq * 1.2, width: sq * 2.4, height: sq * 2.4, "--c": "rgba(129,182,76,.5)" });
     Stage.add("st-rays", { left: ex - sq * 1.4, top: ey - sq * 1.4, width: sq * 2.8, height: sq * 2.8, "--c": "rgba(182,234,122,.45)" });
     Stage.add("st-stamp st-pop", { left: ex - E / 2, top: ey - E / 2, width: E, height: E }, icon("excellent"));
-    this.label(label || "EXCELENTE!", ex, ey, dir, E, ts, "wave", "#81b64c", "#2b4a12", 40, 80);
+    this.label(label || "ÓTIMO!", ex, ey, dir, E, ts, "wave", "#81b64c", "#2b4a12", 40, 80);
     this.subtitle(board, sub, ex, ey, dir, E, ts, "#b6ea7a", 380);
     for (let i = 0; i < 3; i++) Stage.later(120 + i * 150, () => Stage.burst(x, y, { n: 10, colors: C, kind: i % 2 ? "diamond" : "star", speed: 9, g: .28, size: 3.5, angle: -Math.PI / 2, spread: 1, decay: .016 }));
     Stage.fadeAll(sub ? 1700 : 1250);
@@ -2311,7 +2350,7 @@ function renderSummary() {
   else if (myAcc >= 65) { t += "Teve bons momentos, mas dá para melhorar. "; mood = "neutral"; }
   else { t += "Foi uma partida difícil, mas cada erro é uma lição. "; mood = "worried"; }
   if (br) t += `Teve ${br === 1 ? "um lance brilhante" : br + " lances brilhantes"}! `;
-  else if (gr) t += `Achou ${gr === 1 ? "um ótimo lance" : gr + " ótimos lances"}. `;
+  else if (gr) t += `Achou ${gr === 1 ? "um lance excelente" : gr + " lances excelentes"}. `;
   if (bl) t += `${bl === 1 ? "Uma capivarada custou caro" : bl + " capivaradas custaram caro"}. `;
   else if (mi) t += `${mi === 1 ? "Um erro" : mi + " erros"} no caminho. `;
   else t += "Nenhum erro grave! ";
@@ -2566,8 +2605,8 @@ function renderGraphCap() {
 
 /* ---- Quiz: guess the grade before it is revealed ---- */
 const QG = [
-  { ks: ["brilliant", "great"], icon: "great", label: "Brilhante ou ótimo" },
-  { ks: ["best", "excellent", "book", "forced"], icon: "best", label: "Melhor ou excelente" },
+  { ks: ["brilliant", "great"], icon: "great", label: "Brilhante ou excelente" },
+  { ks: ["best", "excellent", "book", "forced"], icon: "best", label: "Melhor ou ótimo" },
   { ks: ["good"], icon: "good", label: "Bom" },
   { ks: ["inaccuracy"], icon: "inaccuracy", label: "Imprecisão" },
   { ks: ["mistake", "miss"], icon: "mistake", label: "Erro" },
@@ -2860,7 +2899,7 @@ const ACH = [
   { id: "five", name: "Analista", desc: "Analise 5 partidas", ico: "trophy" },
   { id: "twenty", name: "Estudioso", desc: "Analise 20 partidas", ico: "trophy" },
   { id: "brilliant", name: "Gênio", desc: "Faça um lance brilhante", ico: "brilliant" },
-  { id: "great", name: "Olho clínico", desc: "Faça um lance ótimo", ico: "great" },
+  { id: "great", name: "Olho clínico", desc: "Faça um lance excelente", ico: "great" },
   { id: "acc80", name: "Jogo sólido", desc: "Termine uma partida com 80% de precisão", ico: "excellent" },
   { id: "acc90", name: "Nível mestre", desc: "Termine uma partida com 90% de precisão", ico: "best" },
   { id: "clean", name: "Mão limpa", desc: "Jogue 15+ lances numa partida sem capivarada", ico: "good" },
@@ -3088,8 +3127,9 @@ const BOTS = [
   { elo: 2800, name: "Rei Rex", desc: "O mais forte de todos. Boa sorte.", tint: "#e0463a" },
 ];
 const TCS = [{ id: "none", label: "Sem relógio", tc: null }, { id: "1", label: "1 min", tc: [60, 0] }, { id: "3+2", label: "3 + 2", tc: [180, 2] }, { id: "5", label: "5 min", tc: [300, 0] }, { id: "10", label: "10 min", tc: [600, 0] }];
-const PLAY = { cfg: Object.assign({ pmode: "bot", elo: 1200, color: "w", tc: "none", radar: true, hints: true, voice: true }, (() => { try { return JSON.parse(store.get("ra_play")) || {}; } catch (_) { return {}; } })()) };
+const PLAY = { cfg: Object.assign({ pmode: "bot", elo: 1200, color: "w", tc: "none", radar: true, hints: true, voice: true, threats: true }, (() => { try { return JSON.parse(store.get("ra_play")) || {}; } catch (_) { return {}; } })()) };
 const botFor = (elo) => BOTS.reduce((a, b) => Math.abs(b.elo - elo) < Math.abs(a.elo - elo) ? b : a);
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 function mixHex(hex, to, t) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (to - v) * t)); return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join(""); }
 function savePlay() { store.set("ra_play", JSON.stringify(PLAY.cfg)); }
 function renderPlaySetup() {
@@ -3100,24 +3140,24 @@ function renderPlaySetup() {
   document.querySelectorAll("#pColor button").forEach((b) => b.classList.toggle("on", b.dataset.v === C.color));
   $("pTc").innerHTML = TCS.map((t) => `<button data-v="${t.id}" class="${C.tc === t.id ? "on" : ""}">${t.label}</button>`).join("");
   $("pTc").querySelectorAll("button").forEach((b) => b.onclick = () => { C.tc = b.dataset.v; savePlay(); Sound.select(); renderPlaySetup(); });
-  [["pRadar", "radar"], ["pHints", "hints"], ["pVoice", "voice"]].forEach(([id, k]) => { $(id).querySelector(".switch").classList.toggle("on", !!C[k]); });
+  [["pRadar", "radar"], ["pHints", "hints"], ["pVoice", "voice"], ["pThreats", "threats"]].forEach(([id, k]) => { $(id).querySelector(".switch").classList.toggle("on", !!C[k]); });
   const both = C.pmode === "both";
   document.querySelectorAll("#pMode button").forEach((b) => b.classList.toggle("on", b.dataset.v === C.pmode));
   $("pBotCard").hidden = both; $("pColorRow").hidden = both;
-  $("pModeNote").textContent = both ? "Você mexe as brancas e as pretas. Cada lance ganha nota na hora e o radar avisa quando tem brilhante, ótimo ou mate disponível para o lado da vez." : "Jogue contra um bot do nível que escolher.";
+  $("pModeNote").textContent = both ? "Você mexe as brancas e as pretas. Cada lance ganha nota na hora e o radar avisa quando tem brilhante, excelente ou mate disponível para o lado da vez." : "Jogue contra um bot do nível que escolher.";
   $("pGo").textContent = both ? "Abrir tabuleiro" : "Jogar";
 }
 function wirePlay() {
   $("playOpen").onclick = () => { Sound.ui(); show("vPlay"); renderPlaySetup(); };
   $("pElo").oninput = () => { PLAY.cfg.elo = +$("pElo").value; savePlay(); renderPlaySetup(); };
   document.querySelectorAll("#pColor button").forEach((b) => b.onclick = () => { PLAY.cfg.color = b.dataset.v; savePlay(); Sound.select(); renderPlaySetup(); });
-  [["pRadar", "radar"], ["pHints", "hints"], ["pVoice", "voice"]].forEach(([id, k]) => $(id).onclick = () => { PLAY.cfg[k] = !PLAY.cfg[k]; savePlay(); Sound.ui(); renderPlaySetup(); });
+  [["pRadar", "radar"], ["pHints", "hints"], ["pVoice", "voice"], ["pThreats", "threats"]].forEach(([id, k]) => $(id).onclick = () => { PLAY.cfg[k] = !PLAY.cfg[k]; savePlay(); Sound.ui(); renderPlaySetup(); });
   document.querySelectorAll("#pMode button").forEach((b) => b.onclick = () => { PLAY.cfg.pmode = b.dataset.v; savePlay(); Sound.select(); renderPlaySetup(); });
   $("pGo").onclick = () => { Sound.ui(); startQuickPlay(); };
 }
 function startQuickPlay() {
   const C = PLAY.cfg, t = TCS.find((x) => x.id === C.tc);
-  simStartWith({ kind: "play", mode: C.pmode === "both" ? "both" : "play", elo: C.elo, opp: C.elo, color: C.color, targets: {}, radar: C.radar, hints: C.hints, voice: C.voice, tc: t ? t.tc : null, persona: botFor(C.elo) });
+  simStartWith({ kind: "play", mode: C.pmode === "both" ? "both" : "play", elo: C.elo, opp: C.elo, color: C.color, targets: {}, radar: C.radar, hints: C.hints, voice: C.voice, threats: C.threats, tc: t ? t.tc : null, persona: botFor(C.elo) });
 }
 
 /* ---- Voice ---- */
@@ -3185,10 +3225,58 @@ function materialInfo(fen) {
   return { took: { w: lost("b"), b: lost("w") }, diff: score("w") - score("b") };
 }
 
+/* ---- Move history with grades; tap to look back ---- */
+function renderSimStrip() {
+  const G = SIM.g, box = $("simStrip"); if (!G || !box) return;
+  box.innerHTML = G.plies.map((m, j) => `<button class="chip${m.color === "w" && j ? " w" : ""}${G.peek === j ? " cur" : ""}" data-j="${j}"><span class="no">${Math.floor(j / 2) + 1}${m.color === "b" ? "…" : "."}</span><img src="${PIECES[m.color + (isCastle(m) ? "k" : m.piece)]}" alt="">${G.est[j] ? ico(G.est[j]) : '<span class="ico pend"></span>'}<span class="to">${isCastle(m) ? "roque" : m.to}</span></button>`).join("");
+  box.querySelectorAll(".chip").forEach((b) => b.onclick = () => { Sound.select(); simPeek(+b.dataset.j); });
+  if (G.peek == null) box.scrollLeft = box.scrollWidth;
+}
+function simPeek(j) {
+  const G = SIM.g, m = G.plies[j], k = G.est[j];
+  G.peek = j; SIM.board.setInteractive(null);
+  SIM.board.render(G.fens[j + 1], Object.assign({ hl: [m.from, m.to] }, k ? { badge: { sq: m.to, k } } : {}));
+  if (G.evals[j + 1]) simEvalBar(G.evals[j + 1]);
+  const N = simNames(G);
+  simSay(`<div class="head">${k ? ico(k) : ""}Revendo o lance ${Math.floor(j / 2) + 1} · ${esc(N[m.color])}${k ? `<span class="tag" style="color:${CLS[k].color}">${CLS[k].name}</span>` : ""}</div><p class="say">${moveRef(m)}</p>
+    <div class="actions"><button class="pill go" id="peekBack">Voltar ao jogo</button>${j > 0 ? '<button class="pill" id="peekPrev">◀</button>' : ""}${j < G.plies.length - 1 ? '<button class="pill" id="peekNext">▶</button>' : ""}</div>`, null);
+  $("peekBack").onclick = () => { Sound.ui(); simPeekBack(); };
+  const pv = $("peekPrev"); if (pv) pv.onclick = () => simPeek(j - 1);
+  const nx = $("peekNext"); if (nx) nx.onclick = () => simPeek(j + 1);
+  renderSimStrip();
+}
+function simPeekBack() {
+  const G = SIM.g; G.peek = null;
+  const n = G.plies.length, last = G.plies[n - 1];
+  SIM.board.render(G.ch.fen(), last ? Object.assign({ hl: [last.from, last.to] }, G.est[n - 1] ? { badge: { sq: last.to, k: G.est[n - 1] } } : {}) : {});
+  if (G.evals[n]) simEvalBar(G.evals[n]);
+  renderSimStrip();
+  if (G.over) { if (G.showEnd) G.showEnd(); }
+  else if (G.mode === "both" || G.ch.turn() === G.userColor) simUserTurn();
+}
+
+/* ---- Threats: what the other side wants to do next ---- */
+async function showThreat(G, i) {
+  if (G.evalP[i]) await G.evalP[i];
+  if (SIM.g !== G || G.plies.length !== i || G.over || G.peek != null) return;
+  const fen = G.fens[i]; if (new Chess(fen).in_check()) return;
+  const parts = fen.split(" "); parts[1] = parts[1] === "w" ? "b" : "w"; parts[3] = "-";
+  const nf = parts.join(" "), v = new Chess(); if (!v.load(nf) || v.game_over()) return;
+  const tev = await evalFull(nf, 8, 1);
+  if (SIM.g !== G || G.plies.length !== i || G.over || G.peek != null || !tev.best || !G.evals[i]) return;
+  const opp = parts[1], tm = moveObj(nf, tev.best); if (!tm) return;
+  const gain = winFor(tev, opp) - winFor(G.evals[i], opp);
+  if (gain < 12 && !tm.san.includes("#")) { const el = $("simThreat"); if (el) { el.innerHTML = '<span style="color:#9bd88f">Sem ameaça imediata.</span>'; el.hidden = false; } return; }
+  SIM.board.arrow(tm.from, tm.to, "#e5534b");
+  const el = $("simThreat"); if (el) { el.innerHTML = `<b style="color:#ff8a80">Ameaça:</b> ${moveRef(tm)}${tm.san.includes("#") ? " <b>com xeque-mate</b>" : ""}`; el.hidden = false; el.querySelectorAll(".pref").forEach((p) => p.onclick = () => SIM.board.pulse([p.dataset.from, p.dataset.to], "#ff8a80")); }
+}
+
 /* ---- Move radar: what grades are on the board right now ---- */
 async function runRadar(G, i) {
   const fen = G.fens[i], n = new Chess(fen).moves().length, d = Math.max(8, simDepth() - 1);
-  const ev = await evalFull(fen, d, Math.min(n, 40));
+  // Reuse the evaluation made when this position was checked from the previous turn, so promise and grade agree.
+  let ev = G.cache[fen];
+  if (!ev || !ev._all) { ev = await evalFull(fen, d, Math.min(n, 40)); ev._all = true; G.cache[fen] = ev; }
   if (SIM.g !== G || G.plies.length !== i) return ev;
   G.evals[i] = ev; simEvalBar(ev);
   await bothGraded(G, i);
@@ -3197,9 +3285,15 @@ async function runRadar(G, i) {
   const cands = candidates(fen, ev);
   let bril = null;
   for (const c of cands.filter((x) => x.k === "brilliant").slice(0, 2)) {
-    const r = await realGradeAt(fen, ev, c.uci, G.cache, G.est[i - 1], d);
+    const r = await realGradeAt(fen, ev, c.uci, G.cache, G.est[i - 1], d, true);
     if (SIM.g !== G || G.plies.length !== i) return ev;
     if (r.k === "brilliant") { bril = c; break; } c.k = r.k;
+  }
+  // "Excelente disponível" only when the only-move really grades that way.
+  for (const c of cands.filter((x) => x.k === "great").slice(0, 1)) {
+    const r = await realGradeAt(fen, ev, c.uci, G.cache, G.est[i - 1], d, true);
+    if (SIM.g !== G || G.plies.length !== i) return ev;
+    c.k = r.k;
   }
   const counts = {}; cands.forEach((c) => { counts[c.k] = (counts[c.k] || 0) + 1; });
   const top = ev.lines[0], mateN = top && top.raw.type === "mate" && top.raw.v > 0 ? top.raw.v : 0;
@@ -3207,9 +3301,9 @@ async function runRadar(G, i) {
   let msg;
   if (bril) msg = { k: "brilliant", t: "Brilhante disponível!", s: "Existe um sacrifício brilhante nesta posição.", target: bril };
   else if (mateN) msg = { k: "best", t: `Mate em ${mateN} disponível!`, s: "Tem xeque-mate forçado. Ache a sequência.", target: cands[0], cls: "mate" };
-  else if (great) msg = { k: "great", t: "Ótimo disponível!", s: "Só um lance segura a posição. Pense com calma.", target: great };
+  else if (great) msg = { k: "great", t: "Excelente disponível!", s: "Só um lance segura a posição. Pense com calma.", target: great };
   else if (["mistake", "blunder"].includes(prevBot) && winPct(top.cp) >= 60) msg = { k: "best", t: G.mode === "both" ? "O outro lado errou!" : "O bot errou!", s: "Tem um lance forte para punir.", target: cands[0], cls: "punish" };
-  else if (ex) msg = { k: "excellent", t: "Excelente disponível", s: `${ex + 1} lances bons nesta posição.`, target: cands[0] };
+  else if (ex) msg = { k: "excellent", t: "Ótimo disponível", s: `${ex + 1} lances bons nesta posição.`, target: cands[0] };
   else msg = { k: "best", t: "Melhor lance disponível", s: "Só um lance é realmente bom. Cuidado.", target: cands[0] };
   if (bril) counts.brilliant = 1;
   msg.counts = counts; msg.n = n;
@@ -3220,7 +3314,8 @@ async function runRadar(G, i) {
 function showRadar(msg) {
   const el = $("radar"), order = ["brilliant", "great", "best", "excellent", "good", "inaccuracy", "mistake", "blunder"];
   el.hidden = false; el.className = "radar r-" + (msg.cls || msg.k);
-  el.innerHTML = `<div class="rhead"><span class="rico">${ico(msg.k)}</span><div><b>${esc(msg.t)}</b><small>${esc(msg.s)}</small></div></div>
+  const G = SIM.g;
+  el.innerHTML = `<div class="rhead"><span class="rico">${ico(msg.k)}</span><div><b>${esc(msg.t)}</b><small>${esc(msg.s)}</small></div>${G && G.ann ? `<span class="rfound" title="Lances avisados pelo radar que você achou">Achados ${G.found}/${G.ann}</span>` : ""}</div>
     <div class="rchips">${order.filter((k) => msg.counts[k]).map((k) => `<span class="rchip" title="${CLS[k].name}">${ico(k)}<b class="num">${msg.counts[k]}</b></span>`).join("")}</div>`;
   el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
   if (msg.k === "brilliant" || msg.cls === "mate" || msg.k === "great") {
@@ -3277,12 +3372,13 @@ function gradeMove(fen, ev, m, wb, wa, uci, e1) {
   return { k: loss < 2 ? "excellent" : loss < 5 ? "good" : loss < 10 ? "inaccuracy" : loss < 20 ? "mistake" : "blunder", loss };
 }
 // The real grade of a candidate: evaluates the resulting position (cached and reused next turn).
-async function realGradeAt(fen, ev, uci, cache, prevK, depth) {
+async function realGradeAt(fen, ev, uci, cache, prevK, depth, all) {
   const after = new Chess(fen), m = after.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
-  const f1 = after.fen(), e1 = cache[f1] || await evalFull(f1, depth || simDepth(), SIM_MPV); cache[f1] = e1;
+  const f1 = after.fen(); let e1 = cache[f1];
+  if (!e1 || (all && !e1._all)) { e1 = await evalFull(f1, depth || simDepth(), all ? 40 : SIM_MPV); if (all) e1._all = true; cache[f1] = e1; }
   let k = gradeMove(fen, ev, m, winFor(ev, m.color), winFor(e1, m.color), uci, e1).k;
   if ((k === "inaccuracy" || k === "mistake") && ["mistake", "blunder"].includes(prevK) && winFor(ev, m.color) >= 60) k = "miss";
-  return { k, e1 };
+  return { k, e1, loss: Math.max(0, winFor(ev, m.color) - winFor(e1, m.color)) };
 }
 const realGrade = (G, i, ev, uci) => realGradeAt(G.fens[i], ev, uci, G.cache, G.est[i - 1]);
 // Watch mode: the opponent steers into positions where the goal bot has a verified brilliant (or only-move) shot.
@@ -3293,7 +3389,8 @@ async function bothGraded(G, i) {
   if (SIM.g !== G || G.plies.length !== i || G.est[i - 1]) return;
   const k = simGradePrev(i); if (!k) return;
   const m = G.plies[i - 1];
-  SIM.board.badge(m.to, k, 0);
+  simStrips();
+  SIM.board.badge(m.to, k, 0); SIM.board.tint(CLS[k].color);
   Celebrate.play(k, m.to, SIM.board, null, m);
   G.lastGrade = `${ico(k)} ${m.color === "w" ? "Brancas" : "Pretas"}: ${moveRef(m)} <b style="color:${CLS[k].color}">${CLS[k].name}</b>`;
   const el = $("simLast"); if (el) { el.innerHTML = G.lastGrade; el.hidden = false; el.querySelectorAll(".pref").forEach((p) => p.onclick = () => SIM.board.pulse([p.dataset.from, p.dataset.to], "#fff")); }
@@ -3433,12 +3530,13 @@ function simStrips() {
     const av = G.mode === "play" && c === G.botColor && G.persona ? `<span class="avatar botav">${mascot("happy", G.persona.tint)}</span>` : `<span class="avatar"><img src="${PIECES[c + "k"]}" alt=""></span>`;
     const tag = G.kind === "sim" && c === G.botColor ? '<span class="you" style="background:#5c8bb0;color:#fff">METAS</span>' : G.mode === "play" && c === G.userColor ? '<span class="you">VOCÊ</span>' : "";
     const took = mat.took[c].map((t) => `<img src="${PIECES[(c === "w" ? "b" : "w") + t]}" alt="">`).join(""), adv = (c === "w" ? mat.diff : -mat.diff);
-    return `${av}<span class="nm">${esc(N[c])}${elo ? ` <span class="rt">(${elo})</span>` : ""}</span>${tag}<span class="took">${took}${adv > 0 ? `<b>+${adv}</b>` : ""}</span><span class="grow"></span><span class="clock num" id="sclk_${c}"></span>`;
+    const accs = G.loss.map((l, j) => l != null && G.plies[j] && G.plies[j].color === c ? moveAcc(l) : null).filter((x) => x != null), a = accs.length ? gameAcc(accs) : null;
+    return `${av}<span class="nm">${esc(N[c])}${elo ? ` <span class="rt">(${elo})</span>` : ""}</span>${tag}<span class="took">${took}${adv > 0 ? `<b>+${adv}</b>` : ""}</span><span class="grow"></span>${a != null ? `<span class="acc-mini num" title="Precisão até aqui" style="color:${ringColor(a)}">${a.toFixed(0)}%</span>` : ""}<span class="clock num" id="sclk_${c}"></span>`;
     void isBot;
   };
   const flip = SIM.board.flipped, top = flip ? "w" : "b", bot = flip ? "b" : "w";
   $("sTop").innerHTML = strip(top); $("sBot").innerHTML = strip(bot);
-  renderSimClocks();
+  renderSimClocks(); renderSimStrip();
 }
 function simProgress() {
   const G = SIM.g, T = G.targets, ks = SIM_CLS.filter((k) => T[k] > 0);
@@ -3460,7 +3558,7 @@ async function simStartWith(C) {
   const left = {}; SIM_CLS.forEach((k) => left[k] = targets[k] || 0);
   const ch = new Chess();
   SIM.g = { kind: C.kind, mode, elo: C.elo, opp: C.opp, userColor, botColor, targets, ch, plies: [], fens: [ch.fen()], evals: [], est: [], evalP: {}, cache: {}, plan: null, over: false, fast: false, paused: false, tok: Math.random(),
-    radarOn: !!C.radar, hintsOn: C.hints !== false, voice: !!C.voice, tc: C.tc, persona: C.persona, clkLog: [], hints: 0, cfg: C,
+    radarOn: !!C.radar, hintsOn: C.hints !== false, threatsOn: !!C.threats, loss: [], found: 0, ann: 0, peek: null, voice: !!C.voice, tc: C.tc, persona: C.persona, clkLog: [], hints: 0, cfg: C,
     q: { target: targets, left, slots: planSlots(targets), moveNo: 0 } };
   const G = SIM.g;
   show("vSimPlay");
@@ -3483,7 +3581,7 @@ async function simStartWith(C) {
 function simGradePrev(i) {
   // Grade the move that led to position i once both evaluations exist.
   const G = SIM.g, j = i - 1; if (j < 0 || G.est[j] || !G.evals[j] || !G.evals[i]) return null;
-  const m = G.plies[j]; let k = gradeMove(G.fens[j], G.evals[j], m, winFor(G.evals[j], m.color), winFor(G.evals[i], m.color), m.from + m.to + (m.promotion || ""), G.evals[i]).k;
+  const m = G.plies[j], gr = gradeMove(G.fens[j], G.evals[j], m, winFor(G.evals[j], m.color), winFor(G.evals[i], m.color), m.from + m.to + (m.promotion || ""), G.evals[i]); let k = gr.k; G.loss[j] = gr.loss;
   if ((k === "inaccuracy" || k === "mistake") && ["mistake", "blunder"].includes(G.est[j - 1]) && winFor(G.evals[j], m.color) >= 60) k = "miss";
   G.est[j] = k; return k;
 }
@@ -3507,7 +3605,7 @@ async function simLoop() {
     if (G.mode === "play" && prevK && i > 0) {
       const m = G.plies[i - 1]; SIM.board.badge(m.to, prevK, 0);
       const ms = Celebrate.play(prevK, m.to, SIM.board, null, m);
-      simReact(prevK, true);
+      simReact(prevK, true); simStrips();
       if (prevK === "brilliant" && G.userPlayed && G.userPlayed.radar && G.userPlayed.radar.k === "brilliant") Prog.unlock("radar");
       simSay(`<div class="head">${ico(prevK)}Seu lance<span class="tag" style="color:${CLS[prevK].color}">${CLS[prevK].name}</span></div><p class="say">${moveRef(m)} ${ico(prevK)}</p><p class="say small"><span class="dots">O bot está pensando</span></p>`, MOOD[prevK]);
       await sleep(Math.min(ms, 1400) + 300);
@@ -3539,7 +3637,7 @@ async function simLoop() {
       }
     }
     if (SIM.g !== G || G.tok !== tok) return;
-    pick.k = rg.k;
+    pick.k = rg.k; G.loss[i] = rg.loss;
     if (q && q.left[pick.k] > 0) q.left[pick.k]--;
     simApply(pick.uci, pick.k);
     G.evals[i + 1] = rg.e1;
@@ -3553,7 +3651,7 @@ async function simLoop() {
 }
 function simApply(uci, k) {
   const G = SIM.g, m = G.ch.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
-  G.plies.push(m); G.fens.push(G.ch.fen()); G.est.push(k || null);
+  G.plies.push(m); G.fens.push(G.ch.fen()); G.est.push(k || null); G.peek = null;
   if (G.tc) { G.clock[m.color] += G.tc[1]; G.clkLog.push(Math.max(0, G.clock[m.color])); G.tickAt = performance.now(); }
   const o = Object.assign(G.fast ? {} : animFor(m, false), { hl: [m.from, m.to] });
   if (k) o.badge = { sq: m.to, k };
@@ -3581,16 +3679,22 @@ function simUserTurn() {
   const both = G.mode === "both", turn = G.ch.turn();
   SIM.board.setInteractive(both ? turn : G.userColor, onSimUserMove);
   const canUndo = (both ? i >= 1 : i >= 2) && !G.tc;
-  simSay(`<div class="head">${both ? `Vez das ${turn === "w" ? "brancas" : "pretas"}` : "Sua vez"} · lance ${Math.floor(i / 2) + 1}${G.hints ? `<span class="tag" style="color:var(--muted)">${G.hints} ${G.hints === 1 ? "dica" : "dicas"}</span>` : ""}</div><p class="say small" id="simLast"${both && G.lastGrade ? "" : " hidden"}>${both && G.lastGrade ? G.lastGrade : ""}</p><p class="say">Toque na peça e depois na casa, ou arraste.</p><p class="say small" id="simHintLine" hidden></p>
+  simSay(`<div class="head">${both ? `Vez das ${turn === "w" ? "brancas" : "pretas"}` : "Sua vez"} · lance ${Math.floor(i / 2) + 1}${G.hints ? `<span class="tag" style="color:var(--muted)">${G.hints} ${G.hints === 1 ? "dica" : "dicas"}</span>` : ""}</div><p class="say small" id="simLast"${both && G.lastGrade ? "" : " hidden"}>${both && G.lastGrade ? G.lastGrade : ""}</p><p class="say">Toque na peça e depois na casa, ou arraste.</p><p class="say small" id="simThreat" hidden></p><p class="say small" id="simHintLine" hidden></p>
     <div class="actions">${G.hintsOn ? '<button class="pill" id="simHint">Dica</button>' : ""}${canUndo ? '<button class="pill" id="simUndo">Desfazer</button>' : ""}${both ? '<button class="pill" id="simFlip">Girar</button>' : ""}<button class="pill" id="simResign">${both ? "Encerrar e analisar" : G.kind === "play" ? "Desistir" : "Encerrar e revisar"}</button></div>`, null);
   const fl = $("simFlip"); if (fl) fl.onclick = () => { Sound.ui(); SIM.board.setFlip(!SIM.board.flipped); simStrips(); $("sEvalbar").classList.toggle("flip", SIM.board.flipped); };
   const h = $("simHint"); if (h) h.onclick = () => { Sound.ui(); giveSimHint(G, i); };
+  if (G.threatsOn && i > 0) showThreat(G, i);
   const u = $("simUndo"); if (u) u.onclick = () => { Sound.ui(); simUndo(); };
   $("simResign").onclick = () => { Sound.ui(); if (G.mode === "play") G.resigned = G.userColor; simEnd(true); };
 }
 function onSimUserMove(uci) {
   const G = SIM.g; SIM.board.setInteractive(null);
   G.userPlayed = { i: G.plies.length, uci, radar: G.radar && G.radar.i === G.plies.length ? G.radar.msg : null };
+  const R = G.userPlayed.radar;
+  if (R && R.target && (R.k === "brilliant" || R.k === "great" || R.cls === "mate")) {
+    G.ann++;
+    if (uci === R.target.uci) { G.found++; const r = $("simBoard").getBoundingClientRect(); setTimeout(() => { Sound.correct(); xpFloat("Achou!", r.left + r.width / 2, r.top + 30); Prog.addXP(10); }, 350); }
+  }
   simApply(uci, null);
   simLoop();
 }
@@ -3603,7 +3707,7 @@ function simUndo() {
     if (m.color === G.botColor) { G.q.moveNo = Math.max(0, G.q.moveNo - 1); if (k && G.targets[k] > 0) G.q.left[k] = Math.min(G.targets[k], G.q.left[k] + 1); }
   }
   delete G.evalP[G.plies.length];
-  G.evals.length = G.plies.length + 1; G.est.length = G.plies.length;
+  G.evals.length = G.plies.length + 1; G.est.length = G.plies.length; G.loss.length = G.plies.length;
   SIM.board.render(G.ch.fen(), G.plies.length ? { hl: [G.plies[G.plies.length - 1].from, G.plies[G.plies.length - 1].to] } : {});
   Sound.move(); simStrips(); simProgress(); simUserTurn();
 }
@@ -3628,11 +3732,14 @@ async function simEnd(early) {
   if (G.mode === "play") botSay(G.resigned ? "resign" : G.flag ? (G.flag === G.userColor ? "flag_you" : "flag_bot") : userWon ? "you_win" : userLost ? "bot_win" : result === "1/2-1/2" ? "draw" : "start");
   simStrips();
   const again = G.mode === "both" ? '<button class="pill" id="simAgain">Recomeçar</button>' : G.kind === "play" ? '<button class="pill" id="simAgain">Revanche</button><button class="pill" id="simOther">Trocar de bot</button>' : '<button class="pill" id="simAgain">Nova partida</button>';
-  simSay(`<div class="head">Fim de jogo<span class="tag">${result.replace("1/2-1/2", "½-½")}</span></div><p class="say">${txt} ${Math.ceil(n / 2)} lances.${G.hints ? ` Você usou ${G.hints} ${G.hints === 1 ? "dica" : "dicas"}.` : ""}</p>
-    <div class="actions"><button class="pill go" id="simReview">Analisar a partida</button>${again}</div>`, userWon ? "star" : userLost ? "worried" : "neutral");
-  $("simReview").onclick = () => { Sound.ui(); simReview(); };
-  $("simAgain").onclick = () => { Sound.ui(); if (G.kind === "play") simStartWith(G.cfg); else { show("vSim"); renderSimSetup(); } };
-  const o = $("simOther"); if (o) o.onclick = () => { Sound.ui(); show("vPlay"); renderPlaySetup(); };
+  G.showEnd = () => {
+    simSay(`<div class="head">Fim de jogo<span class="tag">${result.replace("1/2-1/2", "½-½")}</span></div><p class="say">${txt} ${Math.ceil(n / 2)} lances.${G.hints ? ` Você usou ${G.hints} ${G.hints === 1 ? "dica" : "dicas"}.` : ""}${G.ann ? ` Achou ${G.found} de ${G.ann} lances avisados pelo radar.` : ""}</p>
+      <div class="actions"><button class="pill go" id="simReview">Analisar a partida</button>${again}</div>`, userWon ? "star" : userLost ? "worried" : "neutral");
+    $("simReview").onclick = () => { Sound.ui(); simReview(); };
+    $("simAgain").onclick = () => { Sound.ui(); if (G.kind === "play") simStartWith(G.cfg); else { show("vSim"); renderSimSetup(); } };
+    const o = $("simOther"); if (o) o.onclick = () => { Sound.ui(); show("vPlay"); renderPlaySetup(); };
+  };
+  G.showEnd();
   if (userWon) {
     Prog.unlock("win1"); if (G.elo >= 1600) Prog.unlock("win1600"); if (G.elo >= 2400) Prog.unlock("win2400"); if (!G.hints) Prog.unlock("nohint");
     setTimeout(() => Prog.addXP(20 + Math.round(G.elo / 40)), 800);
@@ -3658,7 +3765,7 @@ function renderGoalsCard() {
   card.hidden = false;
   $("goalsTitle").textContent = `Metas do ${S.sim.botName} · ${met} de ${ks.length} cumpridas`;
   $("goalsList").innerHTML = ks.map((k, j) => { const d = done[k] || 0, ok = d >= T[k], pct = Math.min(1, d / T[k]); return `<div class="goalrow ${ok ? "ok" : ""}" style="animation-delay:${j * 50}ms"><span class="gl">${ico(k)}${CLS[k].name}</span><span class="gbar"><span style="transform:scaleX(${pct})"></span></span><b class="num">${d}/${T[k]}</b></div>`; }).join("")
-    + (ks.some((k) => (k === "brilliant" || k === "great") && (done[k] || 0) < T[k]) ? '<p class="muted small" style="margin:8px 0 0">Brilhantes e ótimos só aparecem quando a posição permite. O bot aproveitou todas as chances que encontrou; tente de novo no modo assistir para mais cenários.</p>' : "");
+    + (ks.some((k) => (k === "brilliant" || k === "great") && (done[k] || 0) < T[k]) ? '<p class="muted small" style="margin:8px 0 0">Brilhantes e excelentes só aparecem quando a posição permite. O bot aproveitou todas as chances que encontrou; tente de novo no modo assistir para mais cenários.</p>' : "");
   if (met === ks.length) Prog.unlock("sim");
 }
 
@@ -3674,7 +3781,7 @@ function openSettings() {
     <div><div class="sectitle">Tabuleiro</div><div class="opts">${themeOpts}</div></div>
     <div><div class="sectitle">Peças</div><div class="opts">${setOpts}</div></div>
     <div><div class="sectitle">Velocidade da reprodução automática</div><div class="chips" id="spdChips">${[[2200, "Lenta"], [1300, "Normal"], [700, "Rápida"]].map(([v, l]) => `<button data-v="${v}" class="${CFG.speed === v ? "on" : ""}">${l}</button>`).join("")}</div></div>
-    <div><div class="sectitle">Estilo das animações de nota</div><div class="chips" id="animChips"><button data-v="calm" class="${CFG.anim !== "epic" ? "on" : ""}">Discretas</button><button data-v="epic" class="${CFG.anim === "epic" ? "on" : ""}">Épicas</button></div></div>
+    <div><div class="sectitle">Estilo das animações de nota</div><div class="chips" id="animChips">${[["classic", "Clássicas"], ["calm", "Discretas"], ["epic", "Épicas"]].map(([v, l]) => `<button data-v="${v}" class="${CFG.anim === v ? "on" : ""}">${l}</button>`).join("")}</div></div>
     <div style="display:grid;gap:8px">${tg("sound", "Sons", CFG.sound)}${tg("fx", "Efeitos e animações", CFG.fx)}${tg("coords", "Coordenadas no tabuleiro", CFG.coords)}</div>
     <button class="cta" id="sheetClose">Pronto</button></div>`;
   const close = () => { host.innerHTML = ""; refreshAll(); };
