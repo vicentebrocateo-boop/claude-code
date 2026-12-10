@@ -19,6 +19,8 @@ Também dá para colar um PGN qualquer em **Ou cole um PGN**.
 
 ## Experiência
 
+- **Pergunte ao treinador IA**: na revisão, um painel para perguntar sobre o lance em foco ("por que isso não foi brilhante?"). Com a sua chave da API da Anthropic (Ajustes → Treinador IA), as respostas vêm do Claude (`claude-opus-5-5`, chamado direto do navegador pelo SDK oficial), que recebe os dados da partida e a checagem de cada critério da nota e só responde sobre a partida. Sem chave, "por que não foi brilhante?" e "por que essa nota?" são respondidas pelas regras do app. A chave fica só no navegador.
+
 - **Animação clássica (padrão)**: as casas do lance ficam pintadas na cor da nota, o símbolo cai no canto com quique e reflexo, anel nos lances fortes e brilho curto na peça. Opções em Ajustes: Clássicas, Discretas, Épicas.
 - **Nomes**: "!" é Excelente e o joinha é Ótimo.
 - **Radar consistente**: a avaliação usada para avisar (brilhante, excelente) é a mesma usada para dar a nota, então o aviso e a nota batem.
