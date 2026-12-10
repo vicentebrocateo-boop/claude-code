@@ -3029,7 +3029,7 @@ function applyBrand() {
   document.querySelectorAll(".brandname").forEach((e) => { e.textContent = name; });
   const hp = $("heroTag"); if (hp) { if (!hp.dataset.orig) hp.dataset.orig = hp.textContent; hp.textContent = BRAND.tagline ? BRAND.tagline.slice(0, 200) : hp.dataset.orig; }
   const by = $("creditBy"); if (by) by.textContent = BRAND.by ? `Feito por ${BRAND.by.slice(0, 40)}. ` : "";
-  $("askCard").hidden = !BRAND.ai || !ASK_SDK;
+  $("askCard").hidden = !ASK_SDK;
 }
 function brandSheetHTML() {
   return `<div><div class="sectitle">Personalizar</div>
@@ -3037,14 +3037,14 @@ function brandSheetHTML() {
       <input id="bName" type="text" maxlength="40" placeholder="Nome do app" value="${esc(BRAND.name || "")}" aria-label="Nome do app" class="bfield">
       <input id="bBy" type="text" maxlength="40" placeholder="Feito por (seu nome)" value="${esc(BRAND.by || "")}" aria-label="Feito por" class="bfield">
       <input id="bTag" type="text" maxlength="200" placeholder="Frase da tela inicial (opcional)" value="${esc(BRAND.tagline || "")}" aria-label="Frase da tela inicial" class="bfield">
-      <button class="toggle" data-brand-ai type="button"${ASK_SDK ? "" : " hidden"}><span>Painel de perguntas ao treinador</span><span class="switch ${BRAND.ai ? "on" : ""}"></span></button>
+      <button class="toggle" data-brand-ai type="button"${ASK_SDK ? "" : " hidden"}><span>Incluir o painel de perguntas na versão baixada</span><span class="switch ${BRAND.ai ? "on" : ""}"></span></button>
       <div class="actions" style="margin:0"><button class="pill go" id="bSave" type="button">Salvar textos</button><button class="pill" id="bDown" type="button">Baixar minha versão</button></div>
       <p class="muted small" id="bMsg" style="margin:0">"Baixar minha versão" gera o arquivo do app com estes textos já gravados, para você publicar e mandar o link.</p>
     </div></div>`;
 }
 function wireBrandSheet(host) {
   const read = () => { BRAND.name = host.querySelector("#bName").value.trim() || BRAND_DEFAULT.name; BRAND.by = host.querySelector("#bBy").value.trim(); BRAND.tagline = host.querySelector("#bTag").value.trim(); };
-  host.querySelector("[data-brand-ai]").onclick = (e) => { BRAND.ai = !BRAND.ai; e.currentTarget.querySelector(".switch").classList.toggle("on", BRAND.ai); const ai = host.querySelector("#aiSettings"); if (ai) ai.hidden = !BRAND.ai; Sound.ui(); };
+  host.querySelector("[data-brand-ai]").onclick = (e) => { BRAND.ai = !BRAND.ai; e.currentTarget.querySelector(".switch").classList.toggle("on", BRAND.ai); Sound.ui(); };
   host.querySelector("#bSave").onclick = () => { read(); store.set("ra_brand", JSON.stringify(BRAND)); applyBrand(); Sound.correct(); host.querySelector("#bMsg").textContent = "Textos salvos neste aparelho."; };
   host.querySelector("#bDown").onclick = async () => {
     read(); store.set("ra_brand", JSON.stringify(BRAND)); applyBrand();
@@ -4118,7 +4118,7 @@ function openSettings() {
     <div><div class="sectitle">Estilo das animações de nota</div><div class="chips" id="animChips">${[["classic", "Clássicas"], ["calm", "Discretas"], ["epic", "Épicas"]].map(([v, l]) => `<button data-v="${v}" class="${CFG.anim === v ? "on" : ""}">${l}</button>`).join("")}</div></div>
     <div><div class="sectitle">Conta do chess.com</div><button class="toggle" id="sAcc" type="button"><span>${ACC.cur ? `Conectado como <b>${esc(ACC.cur.user)}</b>` : "Conectar conta para guardar troféus"}</span><span class="muted">›</span></button></div>
     ${brandSheetHTML()}
-    <div id="aiSettings"${BRAND.ai ? "" : " hidden"}><div class="sectitle">Chave do treinador</div><div class="keyrow"><input id="akeyIn" type="password" autocomplete="off" placeholder="${store.get("ra_akey") ? "Chave salva neste aparelho" : "Cole sua chave"}" aria-label="Chave do treinador"><button class="pill" id="akeySave" type="button">Salvar</button>${store.get("ra_akey") ? '<button class="pill" id="akeyDel" type="button">Remover</button>' : ""}</div><p class="muted small" style="margin:6px 0 0">A chave fica só neste navegador.</p></div></div>
+    <div id="aiSettings"${ASK_SDK ? "" : " hidden"}><div class="sectitle">Chave do treinador</div><div class="keyrow"><input id="akeyIn" type="password" autocomplete="off" placeholder="${store.get("ra_akey") ? "Chave salva neste aparelho" : "Cole sua chave"}" aria-label="Chave do treinador"><button class="pill" id="akeySave" type="button">Salvar</button>${store.get("ra_akey") ? '<button class="pill" id="akeyDel" type="button">Remover</button>' : ""}</div><p class="muted small" style="margin:6px 0 0">A chave fica só neste navegador.</p></div></div>
     <div style="display:grid;gap:8px">${tg("sound", "Sons", CFG.sound)}${tg("fx", "Efeitos e animações", CFG.fx)}${tg("coords", "Coordenadas no tabuleiro", CFG.coords)}</div>
     <button class="cta" id="sheetClose">Pronto</button></div>`;
   const close = () => { host.innerHTML = ""; refreshAll(); };
