@@ -73,4 +73,5 @@ Também dá para colar um PGN qualquer em **Ou cole um PGN**.
 ## Conta e personalização
 
 - **Conta do chess.com:** em Ajustes → Conta, digite seu usuário, cole o código mostrado no campo *Localização* do seu perfil do chess.com e toque em Verificar. XP, níveis e conquistas só contam com uma conta conectada e ficam guardados por conta, neste aparelho.
+- **Treinador sem chave:** o painel de perguntas responde sem chave usando o Stockfish e as regras do app: nota do lance, melhor lance, ameaças, plano, "e se eu jogasse…?", quem está ganhando, mate, material, abertura, onde você errou, precisão e conceitos (garfo, cravada…). Com uma chave, responde qualquer pergunta.
 - **Personalizar:** em Ajustes, escolha o nome do app, o "Feito por", a frase da tela inicial e se o painel de perguntas aparece. "Baixar minha versão" gera um `index.html` com esses textos já gravados, pronto para hospedar no seu próprio link.

@@ -3029,7 +3029,7 @@ function applyBrand() {
   document.querySelectorAll(".brandname").forEach((e) => { e.textContent = name; });
   const hp = $("heroTag"); if (hp) { if (!hp.dataset.orig) hp.dataset.orig = hp.textContent; hp.textContent = BRAND.tagline ? BRAND.tagline.slice(0, 200) : hp.dataset.orig; }
   const by = $("creditBy"); if (by) by.textContent = BRAND.by ? `Feito por ${BRAND.by.slice(0, 40)}. ` : "";
-  $("askCard").hidden = !ASK_SDK;
+  $("askCard").hidden = false; $("askKeyBtn").hidden = !ASK_SDK;
 }
 function brandSheetHTML() {
   return `<div><div class="sectitle">Personalizar</div>
@@ -3037,7 +3037,7 @@ function brandSheetHTML() {
       <input id="bName" type="text" maxlength="40" placeholder="Nome do app" value="${esc(BRAND.name || "")}" aria-label="Nome do app" class="bfield">
       <input id="bBy" type="text" maxlength="40" placeholder="Feito por (seu nome)" value="${esc(BRAND.by || "")}" aria-label="Feito por" class="bfield">
       <input id="bTag" type="text" maxlength="200" placeholder="Frase da tela inicial (opcional)" value="${esc(BRAND.tagline || "")}" aria-label="Frase da tela inicial" class="bfield">
-      <button class="toggle" data-brand-ai type="button"${ASK_SDK ? "" : " hidden"}><span>Incluir o painel de perguntas na versão baixada</span><span class="switch ${BRAND.ai ? "on" : ""}"></span></button>
+      <button class="toggle" data-brand-ai type="button"${ASK_SDK ? "" : " hidden"}><span>Incluir a opção de chave na versão baixada</span><span class="switch ${BRAND.ai ? "on" : ""}"></span></button>
       <div class="actions" style="margin:0"><button class="pill go" id="bSave" type="button">Salvar textos</button><button class="pill" id="bDown" type="button">Baixar minha versão</button></div>
       <p class="muted small" id="bMsg" style="margin:0">"Baixar minha versão" gera o arquivo do app com estes textos já gravados, para você publicar e mandar o link.</p>
     </div></div>`;
@@ -3972,7 +3972,7 @@ Para explicar uma nota, use os critérios do app:
 "Pontos" são pontos percentuais de chance de vencer de quem jogou.
 
 Responda em português do Brasil, direto e claro, em até 120 palavras quando possível. Cite lances pelo nome da peça e as casas, como o app faz (por exemplo: cavalo f3→g5). Use no máximo negrito com **asteriscos**; sem títulos nem tabelas.`;
-const ASK_CHIPS = ["Por que não foi brilhante?", "Por que essa nota?", "O que eu deveria ter visto?", "Qual é o plano agora?", "Explique o melhor lance"];
+const ASK_CHIPS = ["Por que essa nota?", "Por que não foi brilhante?", "Qual era o melhor lance?", "O que ele ameaça?", "Qual é o plano agora?", "Quem está ganhando?"];
 const ASK = { sdk: null, client: null, key: null, idx: -1, history: [], busy: false, stream: null };
 const yesNo = (b) => b ? "sim" : "não";
 const pct = (x) => Math.round(x) + "%";
@@ -4032,10 +4032,190 @@ function localAnswer(q, i) {
   if (k === "miss") return `Foi **Chance perdida**: o adversário tinha acabado de errar e este lance perdeu ${f.loss.toFixed(1)} pontos de chance em vez de aproveitar. O melhor era ${f.best ? plain(f.best) : "outro"}.`;
   return `Foi **${name}** porque perdeu ${f.loss.toFixed(1)} pontos de chance de vencer (${pct(f.wb)} → ${pct(f.wa)}). Pelas regras do app: menos de 2 é Ótimo, menos de 5 Bom, menos de 10 Imprecisão, menos de 20 Erro e 20 ou mais Capivarada.${f.best && !f.isBest ? ` O melhor era ${plain(f.best)}.` : ""}`;
 }
+/* ---------- Offline coach: answers from Stockfish and the app's own checks, no key needed ---------- */
+const deacc = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const sideName = (c) => c === "w" ? "brancas" : "pretas";
+function cAttacks(fen, sq, color) {
+  const p = fen.split(" "); p[1] = color; p[3] = "-";
+  const c = new Chess(); if (!c.load(p.join(" "))) return [];
+  return c.moves({ square: sq, verbose: true }).filter((x) => x.captured && x.captured !== "k");
+}
+function cMaterial(fen) {
+  const v = { w: 0, b: 0 }; for (const ch of fen.split(" ")[0]) { const t = ch.toLowerCase(); if (PV[t] != null) v[ch === t ? "b" : "w"] += PV[t]; } return v;
+}
+// What a move does on the board, in words.
+function effects(fenBefore, m) {
+  const c = new Chess(fenBefore), mv = c.move({ from: m.from, to: m.to, promotion: m.promotion || "q" }); if (!mv) return [];
+  const out = [];
+  if (c.in_checkmate()) return ["dá xeque-mate"];
+  if (isCastle(mv)) out.push("coloca o rei em segurança com o roque");
+  if (mv.promotion) out.push(`promove o peão a ${PN[mv.promotion].n}`);
+  if (c.in_check()) out.push("dá xeque");
+  const hits = cAttacks(c.fen(), mv.to, mv.color).filter((x) => PV[x.captured] > PV[mv.piece] || PV[x.captured] >= 3);
+  const named = [...new Set(hits.map((x) => `${PN[x.captured].a} ${PN[x.captured].n} em ${x.to}`))];
+  if (named.length >= 2 || (named.length && c.in_check())) out.push(`faz um garfo: ataca ${c.in_check() ? "o rei e " : ""}${named.join(" e ")}`);
+  else if (named.length) out.push(`ataca ${named[0]}`);
+  return out;
+}
+const effText = (fen, m) => { const e = effects(fen, m); return e.length ? e.join(", ") : m.captured ? "ganha material" : "melhora a posição da peça"; };
+function evalWords(w, side) {
+  return w > 42 && w < 58 ? "a posição está equilibrada" : `as ${side} ${w >= 90 ? "estão ganhando com folga" : w >= 70 ? "estão bem melhor" : w >= 58 ? "estão um pouco melhor" : w > 30 ? "estão um pouco pior" : w > 10 ? "estão bem pior" : "estão perdendo"}`;
+}
+function mateIn(ev) { return ev && ev.raw && ev.raw.type === "mate" ? ev.raw.v : null; }
+function gradeByLoss(loss) { return loss < 2 ? "excellent" : loss < 5 ? "good" : loss < 10 ? "inaccuracy" : loss < 20 ? "mistake" : "blunder"; }
+// Finds a move the question names: SAN (Nf3, Cf3), coordinates (e2e4, e2-e4) or a piece and a square ("cavalo g5").
+function parseAskMove(q, fen) {
+  const c = new Chess(fen), legal = c.moves({ verbose: true });
+  const co = q.match(/\b([a-h][1-8])\s*[-x]?\s*([a-h][1-8])\b/i);
+  if (co) { const f = legal.find((x) => x.from === co[1].toLowerCase() && x.to === co[2].toLowerCase()); if (f) return f; }
+  const n = deacc(q), names = { cavalo: "n", bispo: "b", torre: "r", dama: "q", rainha: "q", rei: "k", peao: "p" };
+  const pm = n.match(/\b(cavalo|bispo|torre|dama|rainha|rei|peao)\b.*?\b([a-h][1-8])\b/);
+  if (pm) { const f = legal.filter((x) => x.piece === names[pm[1]] && x.to === pm[2]); if (f.length) return f[0]; }
+  const pt = { C: "N", T: "R", D: "Q", R: "K" };
+  for (const tok of q.match(/\b(?:O-O(?:-O)?|0-0(?:-0)?|[KQRBNCTD]?[a-h]?[1-8]?x?[a-h][1-8](?:=?[QRBNCTD])?[+#]?)/g) || []) {
+    let san = tok.replace(/0/g, "O").replace(/^[CTDR]/, (x) => pt[x]).replace(/=?([CTD])$/, (x, y) => "=" + pt[y]).replace(/[+#]$/, "");
+    const f = legal.find((x) => x.san.replace(/[+#]$/, "") === san); if (f) return f;
+  }
+  if (/roque (pequeno|curto)/.test(n)) return legal.find((x) => x.flags.includes("k")) || null;
+  if (/roque (grande|longo)/.test(n)) return legal.find((x) => x.flags.includes("q")) || null;
+  return null;
+}
+const GLOSS = [
+  [/garfo/, "**Garfo** é quando uma peça ataca duas ou mais peças do adversário ao mesmo tempo. Ele só consegue salvar uma, e você ganha a outra. O cavalo é o rei dos garfos."],
+  [/cravad|cravar/, "**Cravada** é quando uma peça não pode sair do lugar porque deixaria uma peça mais valiosa (ou o rei) atacada atrás dela. Bispos, torres e damas fazem cravadas."],
+  [/espeto/, "**Espeto** é o contrário da cravada: você ataca uma peça valiosa, ela sai da frente e você captura a peça menos valiosa que estava atrás."],
+  [/descobert/, "**Ataque descoberto** é quando uma peça sai do caminho e revela o ataque de outra peça que estava atrás dela. Se a peça que sai também ataca, são duas ameaças de uma vez."],
+  [/xeque duplo/, "**Xeque duplo** é quando duas peças dão xeque ao mesmo tempo. O único jeito de escapar é mover o rei."],
+  [/en passant|passant/, "**En passant** é uma captura especial: se um peão avança duas casas e para do lado de um peão adversário, esse peão pode capturá-lo como se ele tivesse andado só uma casa. Só vale no lance seguinte."],
+  [/roque/, "**Roque** é o lance em que o rei anda duas casas para o lado e a torre pula para o outro lado dele. Serve para proteger o rei e colocar a torre em jogo. Não pode rocar em xeque, passando por casa atacada, nem se o rei ou aquela torre já tiverem se mexido."],
+  [/zugzwang/, "**Zugzwang** é quando qualquer lance piora sua posição, mas você é obrigado a jogar. Acontece muito em finais."],
+  [/gambito/, "**Gambito** é uma abertura em que se entrega um peão (às vezes mais) para ganhar desenvolvimento rápido ou ataque."],
+  [/sacrifici/, "**Sacrifício** é entregar material de propósito para ganhar algo maior: ataque ao rei, mate, ou recuperar mais material depois."],
+  [/peao passado|passado/, "**Peão passado** é um peão sem peões adversários na frente nem nas colunas do lado. Nada de peão consegue pará-lo, então ele é perigoso, principalmente no final."],
+  [/fianchet/, "**Fianqueto** é desenvolver o bispo na diagonal grande (b2, g2, b7 ou g7), depois de avançar o peão do cavalo uma casa."],
+  [/desvio/, "**Desvio** é forçar uma peça defensora a sair do lugar, deixando sem defesa o que ela protegia."],
+  [/atracao/, "**Atração** é forçar uma peça (muitas vezes o rei) a ir para uma casa ruim, normalmente com um sacrifício, para depois aplicar uma tática."],
+  [/coluna aberta/, "**Coluna aberta** é uma coluna sem peões. Torres e damas ficam muito fortes nela."],
+  [/afogamento|afogad|stalemate/, "**Afogamento** é quando quem tem que jogar não está em xeque mas não tem nenhum lance legal. A partida termina empatada."],
+  [/xeque.?mate|\bmate\b/, "**Xeque-mate** é quando o rei está em xeque e não tem como escapar: não pode fugir, bloquear nem capturar quem dá o xeque. Acaba a partida."],
+  [/\belo\b|rating/, "**Elo** (ou rating) é o número que mede a sua força. Ganhar de alguém mais forte sobe mais pontos; perder para alguém mais fraco tira mais."],
+  [/precisao/, "**Precisão** mede o quanto seus lances ficaram perto dos lances do motor, de 0 a 100%. Cada lance perde um pouco de acordo com quanto baixou sua chance de vencer."],
+  [/brilhante/, "**Brilhante** no app: o lance entrega material, é o melhor lance (ou quase), não perde chance e a posição continua boa depois."],
+  [/excelente/, "**Excelente** no app: é o melhor lance e o segundo melhor fica bem atrás (15 pontos de chance ou mais). Era praticamente o único lance bom."],
+  [/otimo/, "**Ótimo** no app: o lance perde menos de 2 pontos de chance de vencer. Quase tão bom quanto o melhor."],
+  [/imprecis/, "**Imprecisão**: o lance perde de 5 a 10 pontos de chance de vencer. Não é um erro grave, mas tinha coisa melhor."],
+  [/capivar|blunder/, "**Capivarada**: o lance perde 20 pontos ou mais de chance de vencer. Normalmente deixa peça de graça ou permite uma tática forte."],
+  [/\berro\b/, "**Erro**: o lance perde de 10 a 20 pontos de chance de vencer."],
+];
+function cCounts(color) {
+  const c = {}; S.plies.forEach((m, j) => { if (m.color === color) c[S.cls[j].k] = (c[S.cls[j].k] || 0) + 1; }); return c;
+}
+async function coachAnswer(q, i) {
+  const n = deacc(q), mover = i >= 0 ? S.plies[i].color : null, me = S.myColor || mover || "w";
+  const need = "Avance até um lance no tabuleiro e me pergunte de novo, que eu explico.";
+  if (/^(oi|ola|eai|e ai|bom dia|boa tarde|boa noite|salve)\b/.test(n)) return "Oi! Pergunte sobre o lance que está no tabuleiro: por que teve essa nota, qual era o melhor, o que o adversário ameaça, qual é o plano, ou \"e se eu jogasse…?\".";
+  if (/^(obrigad|valeu|vlw|brigad)/.test(n)) return "Por nada! Bons estudos. ♟";
+  // "What if I had played X?"
+  const wantAlt = /\be se\b|\bse eu\b|\bse (tivesse|jogasse|fizesse|fosse|movesse)\b|\bseria\b|\bdaria\b|funciona|presta\b/.test(n);
+  if (i >= 0 && (wantAlt || /\b[a-h][1-8]\b/.test(n))) {
+    const alt = parseAskMove(q, S.fens[i]);
+    if (alt && wantAlt || alt && !/melhor|amea|plano/.test(n)) {
+      const f = moveFacts(i);
+      if (alt.san === f.m.san) return `Esse foi o lance jogado: ${plain(alt)}. ${localAnswer("nota", i)}`;
+      if (!engine) return "Preciso do Stockfish carregado para testar esse lance. Abra a revisão de uma partida primeiro.";
+      const c = new Chess(S.fens[i]); c.move(alt.san);
+      const ev = await evalPosition(c.fen(), Math.min(S.depth || 12, 14));
+      const w = winFor(ev, alt.color), loss = Math.max(0, f.wb - w), k = alt.san === (f.best && f.best.san) ? "best" : gradeByLoss(loss);
+      const reply = ev.best ? moveObj(c.fen(), ev.best) : null;
+      let t = `**${plain(alt)}** ${effText(S.fens[i], alt)}. Seria **${CLS[k].name}**: a chance ficaria em ${pct(w)}`;
+      t += f.isBest ? "." : `, contra ${pct(f.wa)} do lance jogado (${plain(f.m)}).`;
+      if (reply) t += ` A melhor resposta seria ${plain(reply)}, que ${effText(c.fen(), reply)}.`;
+      if (k !== "best" && f.best) t += ` O melhor mesmo era ${plain(f.best)}.`;
+      return t;
+    }
+    if (wantAlt && /[a-h][1-8]/.test(n)) return "Esse lance não é possível na posição antes do lance em foco. Confira se a peça consegue mesmo ir para essa casa.";
+    if (wantAlt) return "Não entendi qual lance você quer testar. Escreva assim: \"e se eu jogasse Cf3?\", \"e se fosse e2e4?\" ou \"e se o cavalo fosse para g5?\". O lance tem que ser possível na posição antes do lance em foco.";
+  }
+  if (/brilhant/.test(n) && /(por ?que|nao foi|seria|era)/.test(n)) return i < 0 ? need : localAnswer("brilhante", i);
+  // Game-wide questions
+  if (/abertura|opening/.test(n)) {
+    const h = S.headers || {}, eco = (h.ECOUrl || "").match(/openings\/([^"]+)/), name = h.Opening || (eco ? decodeURIComponent(eco[1]).replace(/-/g, " ").replace(/\s+\d.*$/, "") : "");
+    const book = S.cls.map((c, j) => c.k === "book" ? j : -1).filter((j) => j >= 0);
+    return `${name ? `A abertura foi **${name}**.` : "O chess.com não informou o nome da abertura dessa partida."}${book.length ? ` Os primeiros ${book.length} lances seguiram a teoria.` : ""} Na abertura, o importante é: controlar o centro, desenvolver cavalos e bispos, rocar cedo e não mexer a mesma peça várias vezes.`;
+  }
+  if (/precis|como (eu )?(joguei|fui)|resumo|desempenho|nota da partida|minha partida/.test(n)) {
+    const acc = gameAcc(S.acc[me]), c = cCounts(me), list = ["brilliant", "great", "best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder"].filter((k) => c[k]).map((k) => `${c[k]} ${CLS[k].name}`);
+    return `Com as ${sideName(me)}, sua precisão foi de **${acc != null ? acc.toFixed(1) : "?"}%**. Lances: ${list.join(", ") || "nenhum"}.${(c.blunder || 0) + (c.mistake || 0) === 0 ? " Nenhum erro grave, parabéns!" : " Revise os erros e capivaradas: é ali que está a maior parte dos pontos perdidos."}`;
+  }
+  if (/pior|maior erro|onde (eu )?errei|meus erros|erros da partida|capivaradas|melhor lance da partida|melhores lances/.test(n)) {
+    const good = /melhor lance da partida|melhores lances/.test(n);
+    const mine = S.plies.map((m, j) => ({ m, j, cl: S.cls[j] })).filter((x) => x.m.color === me);
+    const top = good ? mine.filter((x) => ["brilliant", "great", "best"].includes(x.cl.k)).slice(0, 4) : mine.filter((x) => x.cl.loss >= 5).sort((a, b) => b.cl.loss - a.cl.loss).slice(0, 3);
+    if (!top.length) return good ? "Você não teve lances Brilhantes, Excelentes ou Melhores nessa partida." : "Você não teve erros que perderam 5 pontos ou mais. Partida limpa!";
+    return (good ? "Seus melhores lances: " : "Seus lances que mais custaram: ") + top.map((x) => `lance ${Math.floor(x.j / 2) + 1} (${plain(x.m)}, **${CLS[x.cl.k].name}**${good ? "" : `, -${x.cl.loss.toFixed(0)} pontos`})`).join("; ") + ". Toque no lance na lista para ver no tabuleiro.";
+  }
+  for (const [re, txt] of GLOSS) if (re.test(n) && /(o que|oque|q) (e|eh|significa|quer dizer)|significa|explica|como funciona|definicao/.test(n)) return txt;
+  if (i < 0) {
+    for (const [re, txt] of GLOSS) if (re.test(n)) return txt;
+    return need;
+  }
+  const f = moveFacts(i), who = sideName(mover), opp = sideName(mover === "w" ? "b" : "w");
+  const evB = S.evals[i], evA = S.evals[i + 1];
+  if (/quem (esta|ta) (ganhando|melhor|na frente)|avaliac|vantagem|chance|quanto (esta|ta)|placar|ganhando|perdendo/.test(n)) {
+    const w = winFor(evA, me), mt = mateIn(evA), mat = cMaterial(S.fens[i + 1]), d = mat[me] - mat[me === "w" ? "b" : "w"];
+    return `Depois de ${plain(f.m)}, ${evalWords(w, sideName(me))}: **${pct(w)}** de chance de vencer para as ${sideName(me)}.${mt ? ` Tem mate forçado em ${Math.abs(mt)} para as ${mt > 0 === (evA.stm === "w") ? "brancas" : "pretas"}.` : ""} Material: ${d === 0 ? "igual" : d > 0 ? `${d} ponto${d > 1 ? "s" : ""} a mais para você` : `${-d} ponto${d < -1 ? "s" : ""} a menos para você`}.`;
+  }
+  if (/material|quem tem mais|pecas a mais|contagem/.test(n)) {
+    const mat = cMaterial(S.fens[i + 1]);
+    return `Material depois do lance: brancas ${mat.w} pontos, pretas ${mat.b} (peão 1, cavalo e bispo 3, torre 5, dama 9).`;
+  }
+  if (/mate/.test(n) && !/o que (e|significa)/.test(n)) {
+    const mb = mateIn(evB), ma = mateIn(evA);
+    if (mb && mb > 0) return `Sim! Antes desse lance as ${who} tinham **mate em ${mb}**: ${sanLine(S.fens[i], evB.lines[0].pv, mb * 2 - 1)}.${f.isBest ? " E o lance jogado segue esse mate." : ` O lance jogado ${ma && ma < 0 ? "manteve" : "deixou escapar"} o mate.`}`;
+    if (ma && ma > 0) return `Depois do lance, as ${opp} têm **mate em ${ma}**: ${sanLine(S.fens[i + 1], evA.lines[0].pv, ma * 2 - 1)}.`;
+    if (ma && ma < 0) return `As ${who} têm mate forçado em ${-ma} na posição depois do lance.`;
+    return "Não tem mate forçado nessa posição, nem antes nem depois do lance.";
+  }
+  if (/tempo|relogio|pressa|demorei|rapido/.test(n)) {
+    if (!S.spent) return "Essa partida não tem os tempos dos lances.";
+    return `Nesse lance foram gastos ${fmtSpent(S.spent[i])}. ${S.spent[i] < 3 && f.loss >= 10 ? "Foi rápido demais para uma posição que pedia cuidado: antes de jogar, confira o que o adversário ameaça." : S.spent[i] > 60 ? "Foi um lance pensado. Cuidado para não sobrar pouco tempo para o resto da partida." : ""}`;
+  }
+  if (/amea|perigo|o que ele (quer|pode|vai)|resposta|responde|o que (o adversario|ele) (faz|joga)|contra.?ataque/.test(n)) {
+    if (!f.reply) return "A partida acabou nesse lance, não tem resposta.";
+    const line = sanLine(S.fens[i + 1], (evA.lines[0] || {}).pv, 5);
+    return `Depois de ${plain(f.m)}, a melhor resposta das ${opp} é **${plain(f.reply)}**, que ${effText(S.fens[i + 1], f.reply)}. Continuação provável: ${line}.${f.loss >= 10 ? " É por isso que o lance custou caro." : ""}`;
+  }
+  if (/plano|e agora|proxim|o que (eu )?(faco|fazer|jogo) agora|continua|seguir|depois disso/.test(n)) {
+    const stm = new Chess(S.fens[i + 1]).turn(), nb = evA.best ? moveObj(S.fens[i + 1], evA.best) : null, w = winFor(evA, stm);
+    const tips = [], fen = S.fens[i + 1], mat = cMaterial(fen), tot = mat.w + mat.b, board = new Chess(fen), sq = (s) => board.get(s);
+    const kHome = stm === "w" ? sq("e1") : sq("e8"), back = stm === "w" ? ["b1", "c1", "f1", "g1"] : ["b8", "c8", "f8", "g8"];
+    const undev = back.filter((s) => { const p = sq(s); return p && p.color === stm && (p.type === "n" || p.type === "b"); }).length;
+    if (kHome && kHome.type === "k" && tot > 40) tips.push("rocar para proteger o rei");
+    if (undev >= 2 && tot > 40) tips.push("desenvolver os cavalos e bispos que ainda estão em casa");
+    if (w >= 70) tips.push(tot < 40 ? "levar o rei para o centro e empurrar os peões" : "trocar peças para simplificar a vantagem");
+    else if (w <= 30) tips.push("evitar trocas e criar complicações");
+    if (tot <= 30) tips.push("no final, ativar o rei e criar um peão passado");
+    return `Agora é a vez das ${sideName(stm)}, e ${evalWords(w, sideName(stm))}.${nb ? ` O melhor é **${plain(nb)}**, que ${effText(fen, nb)}. Linha: ${sanLine(fen, evA.lines[0].pv, 6)}.` : ""}${tips.length ? ` Ideias gerais: ${tips.join("; ")}.` : ""}`;
+  }
+  if (/melhor|deveria|devia|tinha que|era (pra|para)|visto|o que fazer|qual (era|seria)|alternativ|outro lance|certo/.test(n)) {
+    if (f.isBest) return `O lance jogado já era o melhor: ${plain(f.m)}, que ${effText(S.fens[i], f.m)}.${f.gap != null && f.gap >= 15 ? " E era praticamente o único bom." : ""}`;
+    if (!f.best) return "Não tenho o melhor lance dessa posição.";
+    return `O melhor era **${plain(f.best)}**, que ${effText(S.fens[i], f.best)}. Ele deixava a chance em ${pct(f.wb)}, e o lance jogado (${plain(f.m)}) deixou em ${pct(f.wa)}. Linha do motor: ${sanLine(S.fens[i], (evB.lines[0] || {}).pv, 6)}.`;
+  }
+  if (/o que (esse|o) lance (faz|fez)|pra que|para que|objetivo|ideia/.test(n)) return `${plain(f.m)} ${effText(S.fens[i], f.m)}. Nota: **${CLS[f.cl.k].name}**.`;
+  for (const [re, txt] of GLOSS) if (re.test(n)) return txt;
+  if (/nota|por ?que|ruim|bom|erro|errado|capivar|imprecis|otimo|excelente|brilhant/.test(n)) {
+    let t = localAnswer(q, i);
+    if (f.loss >= 10 && f.reply) t += ` O problema: as ${opp} respondem com ${plain(f.reply)}, que ${effText(S.fens[i + 1], f.reply)}.`;
+    return t;
+  }
+  const chessy = /lance|jog|pec|peao|cavalo|bispo|torre|dama|rei|xadrez|xeque|partida|posic|casa|captur|troc|ataq|defe/.test(n);
+  return `${chessy ? "Não tenho certeza do que você quis perguntar, então aqui vai o resumo do lance" : "Sem a chave do treinador, eu só consigo responder sobre xadrez e esta partida. Resumo do lance"}: ${plain(f.m)} ${effText(S.fens[i], f.m)} e teve nota **${CLS[f.cl.k].name}** (${pct(f.wb)} → ${pct(f.wa)}).${f.isBest || !f.best ? "" : ` O melhor era ${plain(f.best)}.`} Você pode perguntar: qual era o melhor lance, o que o adversário ameaça, qual é o plano, quem está ganhando, "e se eu jogasse Cf3?", o que é um garfo, onde eu errei, ou qual foi a abertura.`;
+}
 function askRender() {
   const box = $("askLog"); if (!box) return;
   const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
-  box.innerHTML = ASK.history.map((h) => `<div class="amsg ${h.role}">${h.role === "user" ? esc(h.shown || h.content) : md(h.content || "")}${h.local ? '<small>resposta pelas regras do app</small>' : ""}</div>`).join("");
+  box.innerHTML = ASK.history.map((h) => `<div class="amsg ${h.role}">${h.role === "user" ? esc(h.shown || h.content) : md(h.content || "")}</div>`).join("");
   box.scrollTop = box.scrollHeight;
 }
 function askSync() {
@@ -4055,9 +4235,11 @@ async function askSend(q) {
   askSync();
   const i = ASK.idx, hasKey = !!store.get("ra_akey");
   if (!hasKey) {
-    const canLocal = /brilhant|nota|por que|porque/i.test(q);
-    ASK.history.push({ role: "user", content: q, ephemeral: true }, { role: "assistant", content: canLocal ? localAnswer(q, i) : "Para perguntas livres, cole sua chave em **Chave**. Sem ela, respondo \"por que não foi brilhante?\" e \"por que essa nota?\".", local: canLocal, ephemeral: true });
-    askRender(); Sound.ui(); return;
+    const slot = { role: "assistant", content: "…", ephemeral: true };
+    ASK.history.push({ role: "user", content: q, ephemeral: true }, slot); ASK.busy = true; askRender(); Sound.ui();
+    try { const a = await coachAnswer(q, i), c = a.startsWith("**") ? 2 : 0; slot.content = a.slice(0, c) + a.charAt(c).toUpperCase() + a.slice(c + 1); } catch (_) { slot.content = "Não consegui responder essa agora. Tente perguntar de outro jeito."; }
+    if (ASK.idx === i) { ASK.busy = false; askRender(); }
+    return;
   }
   // The first question about a move carries the game data; follow-ups continue the same conversation.
   const sent = () => ASK.history.filter((h) => !h.ephemeral);
