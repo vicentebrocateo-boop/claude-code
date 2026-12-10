@@ -2946,6 +2946,7 @@ const ACC = {
   pending: (() => { try { return JSON.parse(store.get("ra_acc_pending")) || null; } catch (_) { return null; } })(),
 };
 function accNewCode(user) {
+  clearTimeout(ACC.timer); ACC.timer = null;
   const code = "XADREZ-" + String(Math.floor(1000 + Math.random() * 9000));
   ACC.pending = { user: user.trim(), code, at: Date.now() }; store.set("ra_acc_pending", JSON.stringify(ACC.pending));
   return code;
@@ -2953,10 +2954,17 @@ function accNewCode(user) {
 async function accVerify() {
   const P = ACC.pending; if (!P) return { ok: false, msg: "Gere um código primeiro." };
   let prof;
-  try { prof = await getJSON(`https://api.chess.com/pub/player/${encodeURIComponent(P.user.toLowerCase())}`); }
-  catch (err) { return { ok: false, msg: err instanceof TypeError ? "Não consegui falar com o chess.com. Confira sua internet." : err.message }; }
-  const text = `${prof.location || ""} ${prof.name || ""}`.toUpperCase();
-  if (!text.includes(P.code)) return { ok: false, msg: `Ainda não encontrei ${P.code} no perfil de ${prof.username || P.user}. Confira se salvou no campo Localização. O chess.com pode levar alguns minutos para mostrar a mudança; tente de novo daqui a pouco.` };
+  // Skip every cache on the way: the browser's and, through a fresh query string, the CDN's.
+  const base = `https://api.chess.com/pub/player/${encodeURIComponent(P.user.toLowerCase())}`;
+  const fresh = async (url) => { const r = await fetch(url, { cache: "no-store" }); if (r.status === 404) throw new Error("Não achei esse usuário no chess.com. Confira a grafia."); if (!r.ok) throw new Error("O chess.com respondeu com erro " + r.status + ". Tente de novo em instantes."); return r.json(); };
+  try { prof = await fresh(`${base}?t=${Date.now()}`); }
+  catch (err) {
+    try { prof = await fresh(base); }
+    catch (err2) { return { ok: false, msg: err2 instanceof TypeError ? "Não consegui falar com o chess.com. Confira sua internet." : err2.message }; }
+  }
+  const norm = (t) => String(t || "").toUpperCase().replace(/[\s\u2010-\u2015_.]+/g, "-");
+  const text = norm(`${prof.location || ""} ${prof.name || ""}`), want = norm(P.code), digits = P.code.replace(/\D/g, "");
+  if (!(text.includes(want) || (digits && new RegExp(`XADREZ\\W*${digits}`).test(text.replace(/-/g, " "))))) return { ok: false, seen: { location: prof.location || "", name: prof.name || "" }, msg: `Ainda não encontrei ${P.code} no perfil de ${prof.username || P.user}. Confira se salvou no campo Localização ou Nome. O chess.com pode levar alguns minutos para mostrar a mudança; tente de novo daqui a pouco.` };
   ACC.cur = { user: prof.username || P.user, avatar: prof.avatar || "", since: Date.now() };
   store.set("ra_acc", JSON.stringify(ACC.cur));
   try { localStorage.removeItem("ra_acc_pending"); } catch (_) {} ACC.pending = null;
@@ -2973,6 +2981,16 @@ function paintAccount() {
   const b = $("accHomeBtn"); if (b) b.onclick = () => { Sound.ui(); openAccount(); };
   if (a && !$("username").value) $("username").value = a.user;
 }
+function accDone() { clearTimeout(ACC.timer); ACC.timer = null; Sound.levelUp(); if (CFG.fx) Stage.rain(60, ["#81b64c", "#f7c631", "#ffffff"], .7); if (S.view === "vAccount") renderAccount("Conta conectada! Seus troféus agora ficam guardados nela.", true); else { Notify.push({ a: { ico: "trophy", name: "Conta conectada!", desc: "Seus troféus agora ficam guardados nela." } }); paintAccount(); } }
+// The chess.com profile can take a few minutes to show an edit, so keep checking quietly for a while.
+function accPoll(r, tries = 0) {
+  clearTimeout(ACC.timer); ACC.timer = null;
+  const seen = r.seen ? `<br><small>O chess.com está mostrando agora: Localização “${esc(r.seen.location || "(vazia)")}”${r.seen.name ? `, Nome “${esc(r.seen.name)}”` : ""}.</small>` : "";
+  const more = r.seen && tries < 30;
+  if (S.view === "vAccount") renderAccount(esc(r.msg) + seen + (more ? "<br><small>Vou continuar checando sozinho a cada 20 segundos.</small>" : ""));
+  if (!more || !ACC.pending) return;
+  ACC.timer = setTimeout(async () => { const r2 = await accVerify(); if (r2.ok) accDone(); else accPoll(r2, tries + 1); }, 20000);
+}
 function openAccount() { if (S.view !== "vAccount") S.accPrev = S.view; show("vAccount"); renderAccount(); }
 function renderAccount(msg, ok) {
   const box = $("accCard"), a = ACC.cur, P = ACC.pending;
@@ -2988,7 +3006,7 @@ function renderAccount(msg, ok) {
   box.innerHTML = `<h3>Conectar conta do chess.com</h3>
     <div class="keyrow"><input id="accUser" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Seu usuário do chess.com" value="${esc((P && P.user) || $("username").value || "")}" aria-label="Usuário do chess.com"><button class="pill go" id="accGen" type="button">${P ? "Gerar outro código" : "Gerar código"}</button></div>
     ${P ? `<div class="acccode"><span class="num" id="accCodeTxt">${esc(P.code)}</span><button class="pill" id="accCopy" type="button">Copiar</button></div>
-      <ol class="accsteps"><li>No chess.com, abra <b>Configurações → Perfil</b> da conta <b>${esc(P.user)}</b>.</li><li>Cole <b>${esc(P.code)}</b> no campo <b>Localização</b> e salve.</li><li>Volte aqui e toque em <b>Verificar</b>.</li></ol>
+      <ol class="accsteps"><li>Abra <a href="https://www.chess.com/settings/profile" target="_blank" rel="noopener">chess.com/settings/profile</a> entrando na conta <b>${esc(P.user)}</b>.</li><li>Cole <b>${esc(P.code)}</b> no campo <b>Localização</b> (ou no <b>Nome</b>) e toque em <b>Salvar</b>.</li><li>Volte aqui e toque em <b>Verificar</b>.</li></ol>
       <button class="cta" id="accCheck" type="button">Verificar</button>` : ""}
     ${msg ? `<p class="accmsg ${ok ? "ok" : ""}">${msg}</p>` : ""}
     <p class="muted small" style="margin:0">O chess.com não informa o e-mail das contas para outros apps, então a confirmação é pelo código no seu perfil: só quem entra na conta consegue colocá-lo lá. Depois de conectar, pode apagar o código.</p>`;
@@ -2997,8 +3015,8 @@ function renderAccount(msg, ok) {
   const ck = $("accCheck"); if (ck) ck.onclick = async () => {
     ck.disabled = true; ck.textContent = "Verificando…";
     const r = await accVerify();
-    if (r.ok) { Sound.levelUp(); if (CFG.fx) Stage.rain(60, ["#81b64c", "#f7c631", "#ffffff"], .7); renderAccount("Conta conectada! Seus troféus agora ficam guardados nela.", true); }
-    else { Sound.wrong(); renderAccount(r.msg); }
+    if (r.ok) { accDone(); return; }
+    Sound.wrong(); accPoll(r);
   };
 }
 
