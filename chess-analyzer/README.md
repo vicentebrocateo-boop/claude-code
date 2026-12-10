@@ -69,3 +69,8 @@ Também dá para colar um PGN qualquer em **Ou cole um PGN**.
 - Regras: `chess.js` 0.10.3.
 - Peças: Staunty (sadsnake1, CC BY-NC-SA 4.0, via cm-chessboard) e cburnett (Colin M.L. Burnett, CC BY-SA 3.0), embutidas como SVG.
 - Chance de vitória: `50 + 50 * (2 / (1 + e^(-0.00368208 * cp)) - 1)`. Limiares de perda: < 2 excelente, < 5 bom, < 10 imprecisão, < 20 erro, ≥ 20 capivarada.
+
+## Conta e personalização
+
+- **Conta do chess.com:** em Ajustes → Conta, digite seu usuário, cole o código mostrado no campo *Localização* do seu perfil do chess.com e toque em Verificar. XP, níveis e conquistas só contam com uma conta conectada e ficam guardados por conta, neste aparelho.
+- **Personalizar:** em Ajustes, escolha o nome do app, o "Feito por", a frase da tela inicial e se o painel de perguntas aparece. "Baixar minha versão" gera um `index.html` com esses textos já gravados, pronto para hospedar no seu próprio link.
